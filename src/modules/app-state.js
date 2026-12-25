@@ -1,4 +1,5 @@
 // @ts-check
+import { reportStorageFailure } from './storage-notice.js';
 /** @type {{ sizeOffset: string, theme: string, localData: string }} */
 export const STORAGE_KEYS = {
   sizeOffset: 'cloudSchoolSizeOffset',
@@ -82,7 +83,8 @@ function preserveAccountData(previousKey) {
       localStorage.setItem(previousKey, JSON.stringify(localData));
     }
   } catch (e) {
-    console.warn('Could not preserve account data', e);
+    console.error('[storage] preserve failed:', e.message);
+    reportStorageFailure('preserve');
   }
 }
 
@@ -100,7 +102,8 @@ function restoreAccountData(nextKey) {
       }
     }
   } catch (e) {
-    console.warn('Could not restore account data', e);
+    console.error('[storage] restore failed:', e.message);
+    reportStorageFailure('restore');
   }
 }
 

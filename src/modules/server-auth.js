@@ -13,7 +13,10 @@ export async function checkServerSession() {
     if (data.authenticated) {
       return data.user;
     }
-  } catch (e) {}
+  } catch (e) {
+    // Fail closed: no session is trusted on a failed check, but the failure is recorded.
+    console.error('[server] session check failed:', e.message);
+  }
   return null;
 }
 

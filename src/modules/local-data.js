@@ -1,5 +1,6 @@
 // @ts-check
 import { getAccountStorageKey, localData } from './app-state.js';
+import { reportStorageFailure } from './storage-notice.js';
 
 export function saveLocalData() {
   try {
@@ -8,7 +9,8 @@ export function saveLocalData() {
       localStorage.setItem(key, JSON.stringify(localData));
     }
   } catch (e) {
-    console.warn('Failed to save local data:', e);
+    console.error('[storage] save failed:', e.message);
+    reportStorageFailure('save');
   }
 }
 
@@ -40,6 +42,7 @@ export function loadLocalData() {
       localData.gameProgress = [];
     }
   } catch (e) {
-    console.warn('Failed to load local data:', e);
+    console.error('[storage] load failed:', e.message);
+    reportStorageFailure('load');
   }
 }

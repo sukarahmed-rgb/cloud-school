@@ -29,7 +29,9 @@ export async function checkServerHealth() {
 export async function serverLogout() {
   try {
     await fetch(`${SERVER_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
-  } catch (e) {}
+  } catch (e) {
+    console.error('[server] logout request failed:', e.message);
+  }
 }
 
 /**

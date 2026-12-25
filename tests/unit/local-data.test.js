@@ -32,12 +32,12 @@ describe('local-data.js', () => {
   });
 
   test('saveLocalData handles localStorage error gracefully', () => {
-    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('full');
     });
     saveLocalData();
-    expect(console.warn).toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalled();
   });
 
   test('loadLocalData restores saved data', () => {
@@ -63,9 +63,9 @@ describe('local-data.js', () => {
   });
 
   test('loadLocalData handles corrupt JSON gracefully', () => {
-    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     localStorage.setItem(getAccountStorageKey(), 'not-json');
     loadLocalData();
-    expect(console.warn).toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalled();
   });
 });
