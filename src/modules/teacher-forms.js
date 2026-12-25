@@ -56,6 +56,29 @@ export function handleTeacherAddBook(e) {
  */
 
 /** Read the quiz fields into a new assignment record. */
+/** Fill the question, options or ideal answer, depending on the type. */
+function addQuestionFields(quiz, type) {
+  if (type === 'mcq') {
+    quiz.question = /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-q')).value;
+    quiz.options = {
+      A: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-oa')).value,
+      B: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-ob')).value,
+      C: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-oc')).value,
+      D: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-od')).value,
+    };
+    quiz.correct = /** @type {HTMLInputElement} */ (
+      document.getElementById('teacher-quiz-correct')
+    ).value;
+    return;
+  }
+  quiz.question = /** @type {HTMLInputElement} */ (
+    document.getElementById('teacher-quiz-text-q')
+  ).value;
+  quiz.ideal = /** @type {HTMLInputElement} */ (
+    document.getElementById('teacher-quiz-ideal-ans')
+  ).value;
+}
+
 function readQuizForm() {
   const title = /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-title'))
     .value;
@@ -75,27 +98,7 @@ function readQuizForm() {
     ...readContentFields(document.getElementById('teacher-quiz-title')?.closest('form')),
   });
 
-  if (type === 'mcq') {
-    newQuiz.question = /** @type {HTMLInputElement} */ (
-      document.getElementById('teacher-quiz-q')
-    ).value;
-    newQuiz.options = {
-      A: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-oa')).value,
-      B: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-ob')).value,
-      C: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-oc')).value,
-      D: /** @type {HTMLInputElement} */ (document.getElementById('teacher-quiz-od')).value,
-    };
-    newQuiz.correct = /** @type {HTMLInputElement} */ (
-      document.getElementById('teacher-quiz-correct')
-    ).value;
-  } else {
-    newQuiz.question = /** @type {HTMLInputElement} */ (
-      document.getElementById('teacher-quiz-text-q')
-    ).value;
-    newQuiz.ideal = /** @type {HTMLInputElement} */ (
-      document.getElementById('teacher-quiz-ideal-ans')
-    ).value;
-  }
+  addQuestionFields(newQuiz, type);
   return newQuiz;
 }
 

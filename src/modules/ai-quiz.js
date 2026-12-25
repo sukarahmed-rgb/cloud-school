@@ -17,6 +17,21 @@ function fillQuizForm(parsed) {
     parsed.correct;
 }
 
+/** The instruction that asks for one multiple-choice question. */
+function quizQuestionPrompt() {
+  return 'ولد سؤال اختبار حقيقي واحد في مادة العلوم يتكون من اختيار من متعدد مع أربعة خيارات وتحديد الخيار الصحيح. أخرج النتيجة بتنسيق JSON نظيف وبسيط يحتوي على مفاتيح: question, A, B, C, D, correct.';
+}
+
+function quizSystemPrompt() {
+  return (
+    ctx.getPrompt(
+      ctx.getCurrentLang(),
+      'أنت مصمم اختبارات أكاديمي متميز. ',
+      'You are an excellent academic quiz designer. ',
+    ) + ctx.getAgeTone()
+  );
+}
+
 export async function generateAIQuiz() {
   if (!ctx) {
     return;
@@ -25,18 +40,8 @@ export async function generateAIQuiz() {
   const btn = document.getElementById('btn-ai-generate');
   btn.textContent = ctx.__('quizGenerating');
 
-  const prompt =
-    'ولد سؤال اختبار حقيقي واحد في مادة العلوم يتكون من اختيار من متعدد مع أربعة خيارات وتحديد الخيار الصحيح. أخرج النتيجة بتنسيق JSON نظيف وبسيط يحتوي على مفاتيح: question, A, B, C, D, correct.';
-
   try {
-    const jsonText = await callGeminiAPI(
-      prompt,
-      ctx.getPrompt(
-        ctx.getCurrentLang(),
-        'أنت مصمم اختبارات أكاديمي متميز. ',
-        'You are an excellent academic quiz designer. ',
-      ) + ctx.getAgeTone(),
-    );
+    const jsonText = await callGeminiAPI(quizQuestionPrompt(), quizSystemPrompt());
     const parsed = JSON.parse(jsonText.replace(/```json|```/g, '').trim());
 
     fillQuizForm(parsed);
@@ -47,6 +52,21 @@ export async function generateAIQuiz() {
   } finally {
     btn.textContent = ctx.__('quizGenerateBtn');
   }
+}
+
+/** The instruction that asks for a short, encouraging grading report. */
+function gradingPrompt(sub) {
+  return `قارن إجابة الطالب: "${sub.studentAnswer}" مع السؤال المقالي وصححه إملائياً ولغوياً وقدم تقريراً من سطرين متضمناً الدرجة المقترحة (من 100) مع الكلمات المشجعة للطالب الكفيف.`;
+}
+
+function gradingSystemPrompt() {
+  return (
+    ctx.getPrompt(
+      ctx.getCurrentLang(),
+      'أنت مصحح ومعلم تربوي. ',
+      'You are a grader and educational teacher. ',
+    ) + ctx.getAgeTone()
+  );
 }
 
 export async function gradeSubmissionWithAI(index) {
@@ -60,17 +80,8 @@ export async function gradeSubmissionWithAI(index) {
 
   ctx.speak(ctx.__('gradingInProgress'));
 
-  const prompt = `قارن إجابة الطالب: "${sub.studentAnswer}" مع السؤال المقالي وصححه إملائياً ولغوياً وقدم تقريراً من سطرين متضمناً الدرجة المقترحة (من 100) مع الكلمات المشجعة للطالب الكفيف.`;
-
   try {
-    const report = await callGeminiAPI(
-      prompt,
-      ctx.getPrompt(
-        ctx.getCurrentLang(),
-        'أنت مصحح ومعلم تربوي. ',
-        'You are a grader and educational teacher. ',
-      ) + ctx.getAgeTone(),
-    );
+    const report = await callGeminiAPI(gradingPrompt(sub), gradingSystemPrompt());
     // AI feedback is a draft, not a fabricated grade. Teacher confirms a score separately.
     sub.graderFeedback = report;
     ctx.saveLocalData();

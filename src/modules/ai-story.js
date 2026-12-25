@@ -27,31 +27,38 @@ function renderStoryOptions(parsed, storyOptions) {
     });
 }
 
+/** The instruction that shapes the story JSON. */
+function storySystemPrompt() {
+  return ctx.getPrompt(
+    ctx.getCurrentLang(),
+    'أنت مصمم قصص تفاعلية وتعليمية ملهمة ومختص في صياغة ملفات JSON نقية ومبسطة.',
+    'You are a designer of inspiring interactive educational stories and an expert in formulating clean and simplified JSON files.',
+  );
+}
+
+/** Show the story panel, hiding the true/false options. */
+function openStoryPanel() {
+  const questionText = document.getElementById('game-question');
+  const binaryOptions = document.getElementById('game-binary-options');
+  const storyOptions = document.getElementById('game-story-options');
+  binaryOptions.classList.add('hidden');
+  storyOptions.classList.remove('hidden');
+  storyOptions.innerHTML = '';
+  return { questionText, storyOptions };
+}
+
 export async function startAiStoryRound(choiceIndex = null) {
   if (!ctx) {
     return;
   }
-  const questionText = document.getElementById('game-question');
-  const binaryOptions = document.getElementById('game-binary-options');
-  const storyOptions = document.getElementById('game-story-options');
-
-  binaryOptions.classList.add('hidden');
-  storyOptions.classList.remove('hidden');
-  storyOptions.innerHTML = '';
+  const { questionText, storyOptions } = openStoryPanel();
 
   ctx.showLoading('game-question', ctx.__('loadingStory'));
   ctx.speak(ctx.__('storyGenerating'));
   const prompt = storyPrompt(choiceIndex);
 
   try {
-    const jsonText = await callGeminiAPI(
-      prompt,
-      ctx.getPrompt(
-        ctx.getCurrentLang(),
-        'أنت مصمم قصص تفاعلية وتعليمية ملهمة ومختص في صياغة ملفات JSON نقية ومبسطة.',
-        'You are a designer of inspiring interactive educational stories and an expert in formulating clean and simplified JSON files.',
-      ),
-    );
+    const jsonText = await callGeminiAPI(prompt, storySystemPrompt());
     const parsed = JSON.parse(jsonText.replace(/```json|```/g, '').trim());
 
     questionText.textContent = parsed.story;

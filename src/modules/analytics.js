@@ -74,6 +74,23 @@ export function getStudentStats(studentName, localData) {
   };
 }
 
+/** How many days in a row, ending today, appear in the date set. */
+function countRunEndingToday(dates) {
+  const sorted = [...dates].sort().reverse();
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    const expected = new Date(today);
+    expected.setDate(expected.getDate() - i);
+    if (sorted[i] === expected.toISOString().slice(0, 10)) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
 function computeStudyStreak(submissions, gameProgress) {
   const dates = new Set();
   submissions.forEach((s) => {
@@ -90,20 +107,7 @@ function computeStudyStreak(submissions, gameProgress) {
     return 0;
   }
 
-  const sorted = [...dates].sort().reverse();
-  let streak = 0;
-  const today = new Date();
-  for (let i = 0; i < sorted.length; i++) {
-    const expected = new Date(today);
-    expected.setDate(expected.getDate() - i);
-    const expectedStr = expected.toISOString().slice(0, 10);
-    if (sorted[i] === expectedStr) {
-      streak++;
-    } else {
-      break;
-    }
-  }
-  return streak;
+  return countRunEndingToday(dates);
 }
 
 function buildRecentActivity(submissions, gameProgress) {

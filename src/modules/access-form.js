@@ -36,6 +36,24 @@ export function select(form, label, name, choices) {
   wrapper.append(input);
   form.append(wrapper);
 }
+/** Send the form, then say what happened in the status line. */
+async function submitForm(event, form, button, status, submit) {
+  event.preventDefault();
+  button.disabled = true;
+  try {
+    const data = Object.fromEntries(new FormData(form).entries());
+    const result = await submit(data);
+    status.textContent = result?.token
+      ? `رمز دعوة ولي الأمر، صالح ٧ أيام: ${result.token}`
+      : 'تم حفظ التغيير بنجاح';
+    showToast('تم حفظ التغيير');
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 export function action(container, title, build, submit) {
   const form = document.createElement('form');
   form.className = 'card p-4 my-4 border-2 rounded-xl';
@@ -50,21 +68,6 @@ export function action(container, title, build, submit) {
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   form.append(button, status);
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    button.disabled = true;
-    try {
-      const data = Object.fromEntries(new FormData(form).entries());
-      const result = await submit(data);
-      status.textContent = result?.token
-        ? `رمز دعوة ولي الأمر، صالح ٧ أيام: ${result.token}`
-        : 'تم حفظ التغيير بنجاح';
-      showToast('تم حفظ التغيير');
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
+  form.addEventListener('submit', (event) => submitForm(event, form, button, status, submit));
   container.append(form);
 }

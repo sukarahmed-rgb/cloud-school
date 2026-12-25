@@ -36,6 +36,27 @@ function notifPanelHtml() {
   );
 }
 
+/** Mark every notification read, refresh the badge, and say so. */
+function markAllRead(notifs, renderList) {
+  notifs.forEach(function (n) {
+    n.read = true;
+  });
+  saveLocalData();
+  updateNotifBadge();
+  renderList();
+  speak(__('notifAllRead'));
+}
+
+/** Opening the panel counts as reading the newest notification. */
+function markFirstRead(notifs) {
+  if (notifs.length === 0) {
+    return;
+  }
+  notifs[0].read = true;
+  saveLocalData();
+  updateNotifBadge();
+}
+
 export function showNotificationsPanel() {
   const existing = document.getElementById('notifications-panel-overlay');
   if (existing) {
@@ -60,18 +81,8 @@ export function showNotificationsPanel() {
   const closeNotifications = initDialog(overlay);
   document.getElementById('btn-close-notifs')?.addEventListener('click', closeNotifications);
   document.getElementById('btn-mark-read-notifs')?.addEventListener('click', function () {
-    notifs.forEach(function (n) {
-      n.read = true;
-    });
-    saveLocalData();
-    updateNotifBadge();
-    renderList();
-    speak(__('notifAllRead'));
+    markAllRead(notifs, renderList);
   });
-  if (notifs.length > 0) {
-    notifs[0].read = true;
-    saveLocalData();
-    updateNotifBadge();
-  }
+  markFirstRead(notifs);
   speak(__('notifPanelOpened'));
 }

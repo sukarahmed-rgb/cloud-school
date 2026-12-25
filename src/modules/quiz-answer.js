@@ -112,12 +112,16 @@ export function submitQuizAnswer() {
   if (session?.serverAuth) {
     import('./learning-journey.js').then((m) => m.renderLearningJourney());
     speak('جاري إرسال الإجابة. الدرجة النهائية بعد مراجعة المدرس.');
-    document.getElementById('active-quiz-panel').classList.add('hidden');
-    setSelectedQuizId(null);
+    closeQuizPanel();
     return;
   }
   notifySubmission(submission, graded.score);
   speak(__('quizSubmitted'));
+  closeQuizPanel();
+}
+
+/** Hide the quiz and forget which one was open. */
+function closeQuizPanel() {
   document.getElementById('active-quiz-panel').classList.add('hidden');
   setSelectedQuizId(null);
 }

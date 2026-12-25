@@ -38,6 +38,26 @@ export async function startStudyGroup() {
   await runStudyGroupTurn();
 }
 
+/** Take the student's spoken answer, then continue or close the session. */
+async function recordStudentAnswer(text) {
+  if (!session.running) {
+    return;
+  }
+  if (!text || text.trim() === '') {
+    speak(__('dialogicRetry'));
+    return;
+  }
+  const currentName = STUDENT_NAMES[session.currentStudent % 3];
+  addStudyGroupEntry(currentName, text);
+  session.history.push({ role: currentName, content: text });
+  session.currentStudent++;
+  if (session.currentStudent >= 6) {
+    await wrapUpStudyGroup();
+    return;
+  }
+  await runStudyGroupTurn();
+}
+
 export function handleStudyGroupSpeech() {
   if (!session.running) {
     return;
@@ -46,28 +66,7 @@ export function handleStudyGroupSpeech() {
   updateStudyGroupStatus(__('studyGroupListening'));
   document.getElementById('study-group-voice-status').textContent = __('studyGroupSpeakNow');
 
-  listenForSpeech(async (text) => {
-    if (!session.running) {
-      return;
-    }
-    if (!text || text.trim() === '') {
-      speak(__('dialogicRetry'));
-      return;
-    }
-
-    const currentName = STUDENT_NAMES[session.currentStudent % 3];
-    addStudyGroupEntry(currentName, text);
-    session.history.push({ role: currentName, content: text });
-
-    session.currentStudent++;
-
-    if (session.currentStudent >= 6) {
-      await wrapUpStudyGroup();
-      return;
-    }
-
-    await runStudyGroupTurn();
-  }, 20000);
+  listenForSpeech(recordStudentAnswer, 20000);
 }
 
 export function skipStudyGroupTurn() {

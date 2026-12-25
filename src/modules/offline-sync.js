@@ -46,6 +46,22 @@ export async function queueOfflineSave(collection, data) {
 }
 
 // Function to process and flush all pending saves
+/** Send one queued save, and mark a submission as sent when it was one. */
+async function syncOneSave(item, owner, serverSaveFn) {
+  const mutationId = item.data.clientMutationId || `offline-${item.id}-${item.timestamp}`;
+  const saved = await serverSaveFn(item.collection, { ...item.data, clientMutationId: mutationId });
+  if (getAccountStorageKey() !== owner || !saved || item.collection !== 'submissions') {
+    return;
+  }
+  const sub = localData.submissions.find((s) => s.clientMutationId === item.data.clientMutationId);
+  if (sub) {
+    Object.assign(sub, saved, { syncStatus: 'sent' });
+    removeAnswerDraft(sub.quizId);
+    saveLocalData();
+  }
+  import('./learning-journey.js').then((m) => m.renderLearningJourney()).catch(console.warn);
+}
+
 export async function syncOfflineData(serverSaveFn) {
   const owner = getAccountStorageKey();
   if (!owner) {
@@ -65,14 +81,7 @@ export async function syncOfflineData(serverSaveFn) {
       if (typeof serverSaveFn !== 'function') {
         return;
       }
-      if (typeof serverSaveFn === 'function') {
-        const saved = await serverSaveFn(item.collection, {...item.data, clientMutationId: item.data.clientMutationId || `offline-${item.id}-${item.timestamp}`});
-        if (getAccountStorageKey() === owner && saved && item.collection === 'submissions') {
-          const sub = localData.submissions.find(s => s.clientMutationId === item.data.clientMutationId);
-          if (sub) { Object.assign(sub, saved, { syncStatus: 'sent' }); removeAnswerDraft(sub.quizId); saveLocalData(); }
-          import('./learning-journey.js').then(m => m.renderLearningJourney()).catch(console.warn);
-        }
-      }
+      await syncOneSave(item, owner, serverSaveFn);
       await clearPendingSave(item.id);
       console.log(
         `[Offline Sync] Successfully synced offline save ID: ${item.id} for ${item.collection}`,
