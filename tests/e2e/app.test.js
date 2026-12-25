@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-
 // Never use real backend or Firebase accounts during synthetic browser tests.
 test.beforeEach(async ({ page }) => {
   await page.route('https://cloud-school-api.*/**', (route) =>
