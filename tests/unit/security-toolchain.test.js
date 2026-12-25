@@ -19,9 +19,9 @@ test('unused legacy static server is removed without removing Vite dev/preview',
 
 test('CI does not execute dependency install hooks or retain checkout credentials', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
-  const installs = workflow.split('\n').filter(line => line.includes('run: npm ci'));
+  const installs = workflow.split('\n').filter((line) => line.includes('run: npm ci'));
   expect(installs.length).toBeGreaterThan(0);
-  expect(installs.every(line => line.includes('--ignore-scripts'))).toBe(true);
+  expect(installs.every((line) => line.includes('--ignore-scripts'))).toBe(true);
   const checkoutCount = (workflow.match(/uses: actions\/checkout@/g) || []).length;
   expect((workflow.match(/persist-credentials: false/g) || []).length).toBe(checkoutCount);
   expect(workflow).toContain('run: npm audit --audit-level=high');

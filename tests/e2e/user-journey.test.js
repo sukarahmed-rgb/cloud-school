@@ -1,8 +1,14 @@
 import { test, expect } from '@playwright/test';
 
 // Never use real backend or Firebase accounts during synthetic browser tests.
-test.beforeEach(async ({page}) => {
-  await page.route('https://cloud-school-api.*/**', route => route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic offline test'})}));
+test.beforeEach(async ({ page }) => {
+  await page.route('https://cloud-school-api.*/**', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Synthetic offline test' }),
+    }),
+  );
 });
 
 async function bypassAuth(page, role = 'student') {
@@ -35,7 +41,9 @@ test.describe('E2E User Journey Flow', () => {
     await page.fill('#teacher-quiz-od', 'عمان');
     await page.selectOption('#teacher-quiz-correct', 'A');
 
-    await page.locator('form[data-action="teacher-quiz-form"] [name=publicationStatus]').selectOption('published');
+    await page
+      .locator('form[data-action="teacher-quiz-form"] [name=publicationStatus]')
+      .selectOption('published');
     // Submit the form
     await page.locator('form[data-action="teacher-quiz-form"] button[type="submit"]').click();
 

@@ -1,11 +1,20 @@
 import { saveLocalData, loadLocalData } from '../../src/modules/local-data.js';
-import { getAccountStorageKey, setCurrentUserSession, localData } from '../../src/modules/app-state.js';
+import {
+  getAccountStorageKey,
+  setCurrentUserSession,
+  localData,
+} from '../../src/modules/app-state.js';
 
 describe('local-data.js', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     localStorage.clear();
-    setCurrentUserSession({ serverId: 'test-user', role: 'student', name: 'Test', contact: 'test@example.invalid' });
+    setCurrentUserSession({
+      serverId: 'test-user',
+      role: 'student',
+      name: 'Test',
+      contact: 'test@example.invalid',
+    });
     localData.books = [];
     localData.assignments = [];
     localData.submissions = [];
