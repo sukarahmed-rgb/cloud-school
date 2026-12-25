@@ -15,6 +15,7 @@ function buildSection() {
   heading.id = 'journey-heading';
   heading.tabIndex = -1;
   heading.className = 'text-2xl font-bold';
+  return section;
 }
 
 function renderNextLesson(section, state, books) {
