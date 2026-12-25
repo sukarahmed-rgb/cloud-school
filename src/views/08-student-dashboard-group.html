@@ -1,0 +1,87 @@
+                <!-- 8. لوحة متابعة التقدم (Dashboard) -->
+                <div id="student-sub-dashboard" class="hidden">
+                    <div class="flex items-center gap-2 text-yellow-400">
+                        <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <span class="text-2xl font-black">لوحة متابعة التقدم</span>
+                    </div>
+                    <p class="font-bold text-lg">إحصائياتك التعليمية: تتبع التقدم في الاختبارات والكتب والألعاب.</p>
+
+                    <div  id="dashboard-stats-grid">
+                        <div class="card p-6 rounded-xl border-2 border-current bg-slate-900">
+                            <h4 class="text-xl font-bold text-yellow-400"> إحصائيات الاختبارات</h4>
+                            <div id="dashboard-quiz-stats">
+                                <p class="text-gray-300">لا توجد بيانات بعد.</p>
+                            </div>
+                        </div>
+                        <div class="card p-6 rounded-xl border-2 border-current bg-slate-900">
+                            <h4 class="text-xl font-bold text-yellow-400"> الكتب</h4>
+                            <div id="dashboard-book-stats">
+                                <p class="text-gray-300">لا توجد بيانات بعد.</p>
+                            </div>
+                        </div>
+                        <div class="card p-6 rounded-xl border-2 border-current bg-slate-900">
+                            <h4 class="text-xl font-bold text-yellow-400"> الألعاب</h4>
+                            <div id="dashboard-game-stats">
+                                <p class="text-gray-300">لا توجد بيانات بعد.</p>
+                            </div>
+                        </div>
+                    <div class="card p-6 rounded-xl border-2 border-current bg-slate-900">
+                        <h4 class="text-xl font-bold text-yellow-400"> الإنجازات</h4>
+                        <div id="dashboard-achievements">
+                            <p class="text-gray-300">ابدأ التعلم لتحصل على شارات الإنجاز!</p>
+                        </div>
+                    </div>
+                    <div class="card p-6 rounded-xl border-2 border-current bg-slate-900">
+                        <h4 class="text-xl font-bold text-yellow-400"> آخر الأنشطة</h4>
+                        <div id="dashboard-recent-activity">
+                            <p class="text-gray-300">لا توجد أنشطة بعد.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button id="btn-print-report" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg transition btn-interactive"> طباعة التقرير</button>
+                </div>
+
+                <div class="p-4 border-2 rounded-xl text-center">
+                        <p class="text-lg font-bold text-yellow-300" id="dashboard-encouragement">واصل التقدم يا بطل! </p>
+                    </div>
+                </div>
+
+                <!-- 7. المذاكر الجماعي الصوتي (Study Group) -->
+                <div id="student-sub-study-group" class="hidden">
+                    <div class="flex items-center gap-2 text-purple-400">
+                        <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span class="text-2xl font-black">المذاكر الجماعي الصوتي</span>
+                    </div>
+                    <p class="font-bold text-lg">جلسة مذاكرة جماعية بوساطة الذكاء الاصطناعي — يناقش الطلاب سؤالاً ويوجّههم المعلّم الذكي.</p>
+
+                    <div id="study-group-status-bar" class="p-4 border-2 rounded-xl bg-slate-900 text-center">
+                        <p id="study-group-status-text" class="text-lg font-bold text-purple-400">اختر موضوعاً وابدأ جلسة جماعية</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex-1">
+                            <label for="study-group-topic" class="block font-bold">موضوع الجلسة:</label>
+                            <input type="text" id="study-group-topic" class="w-full p-3 rounded-lg font-bold" placeholder="مثال: شرح قانون نيوتن الثالث" value="شرح قانون نيوتن الثالث">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <button id="btn-study-group-start" class="p-4 bg-purple-600 text-white font-black text-xl rounded-xl flex-1 btn-interactive"> بدء الجلسة الجماعية</button>
+                        <button id="btn-study-group-stop" class="p-4 bg-red-600 text-white font-black text-xl rounded-xl flex-1 btn-interactive hidden"> إنهاء الجلسة</button>
+                    </div>
+
+                    <div id="study-group-conversation" class="hidden p-4 border-2 border-current rounded-xl">
+                        <h4 class="text-xl font-bold text-yellow-300"> محضر الجلسة:</h4>
+                        <div id="study-group-transcript" class="overflow-y-auto"></div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btn-study-group-speak" class="p-4 bg-blue-600 text-white font-bold rounded-xl flex-1 btn-interactive"> تحدث الآن</button>
+                        <button id="btn-study-group-next" class="p-4 bg-yellow-500 text-black font-bold rounded-xl btn-interactive">⏭ دور الزميل التالي</button>
+                        <p class="text-sm" id="study-group-voice-status">الميكروفون جاهز. اضغط "تحدث الآن" للمشاركة.</p>
+                    </div>
+                </div>
+            </div>
+        </section>

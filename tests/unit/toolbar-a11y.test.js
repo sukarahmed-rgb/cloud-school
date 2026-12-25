@@ -1,7 +1,11 @@
 import fs from 'fs';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const css = fs.readFileSync('public/cloud_school_styles.css', 'utf8');
+const cssOrder = fs
+  .readdirSync('public/styles')
+  .filter((f) => f.endsWith('.css'))
+  .sort();
+const css = cssOrder.map((f) => fs.readFileSync(`public/styles/${f}`, 'utf8')).join('\n');
 
 describe('toolbar accessibility structure', () => {
   test('every toolbar group is a labelled group', () => {

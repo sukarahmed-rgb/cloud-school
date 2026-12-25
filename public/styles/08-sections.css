@@ -1,0 +1,45 @@
+/* ===================================
+   بطاقات الأقسام وشريط محاكاة الأدوار
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   بطاقات الأقسام — هرمية مرئية
+   =================================== */
+.section-card-primary .card {
+    border-width: 3px;
+    border-color: var(--gold-500);
+}
+
+.section-card-primary .card:hover {
+    border-color: var(--gold-400);
+    box-shadow: 0 8px 48px rgba(245, 158, 11, 0.12);
+}
+
+.section-card-secondary .card {
+    border-width: 2px;
+}
+
+.section-card-accent .card {
+    border-width: 2px;
+    border-style: solid;
+}
+
+/* ===================================
+   شريط محاكاة الأدوار
+   =================================== */
+#dev-role-bar {
+    background: linear-gradient(135deg, var(--gold-600), var(--gold-700)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 12px rgba(245, 158, 11, 0.15);
+}
+
+#dev-role-bar button {
+    background: rgba(0, 0, 0, 0.25) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(4px);
+}
+
+#dev-role-bar button:hover {
+    background: rgba(0, 0, 0, 0.4) !important;
+}

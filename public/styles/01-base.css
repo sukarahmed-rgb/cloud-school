@@ -1,0 +1,63 @@
+/* ===================================
+   الأساس والمتغيرات
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   ملف الأنماط الرئيسي - المدرسة السحابية
+   منصة تعليمية للطلاب المكفوفين وضعاف البصر
+   =================================== */
+
+.hidden { display: none !important; }
+
+body {
+    font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+:root {
+    --gold-50: #fffbeb;
+    --gold-100: #fef3c7;
+    --gold-200: #fde68a;
+    --gold-300: #fcd34d;
+    --gold-400: #fbbf24;
+    --gold-500: #f59e0b;
+    --gold-600: #d97706;
+    --gold-700: #b45309;
+    --gold-800: #92400e;
+
+    --navy-900: #080c1a;
+    --navy-800: #0c1225;
+    --navy-700: #111935;
+    --navy-600: #1a2340;
+    --slate-950: #0f172a;
+    --slate-900: #1e293b;
+    --slate-800: #334155;
+    --slate-700: #475569;
+
+    --color-primary: var(--gold-500);
+    --color-primary-dark: var(--gold-600);
+    --color-primary-light: var(--gold-400);
+    --color-bg-dark: var(--navy-900);
+    --color-bg-light: #ffffff;
+    --color-text-dark: var(--gold-400);
+    --color-text-light: #000000;
+    --color-card-bg-dark: var(--navy-700);
+    --color-card-bg-light: #fafafa;
+    --color-card-bg-classic: var(--slate-900);
+    --color-accent: #6366f1;
+    --color-accent-light: #a5b4fc;
+    --color-success: #22c55e;
+    --color-error: #ef4444;
+
+    --base-text-size: 1.125rem;
+    --button-padding: 1rem;
+    --card-radius: 1.5rem;
+    --card-shadow: 0 4px 24px rgba(245, 158, 11, 0.08);
+    --card-shadow-hover: 0 8px 40px rgba(245, 158, 11, 0.15);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dynamic-text {
+    font-size: var(--base-text-size);
+    line-height: 1.8;
+}

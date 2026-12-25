@@ -1,0 +1,70 @@
+/* ===================================
+   السمة الفاتحة عالية التباين
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   2. السمة الفاتحة عالية التباين
+   =================================== */
+.theme-light-high-contrast {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #ffffff 100%);
+    color: #000000;
+}
+
+.theme-light-high-contrast .card {
+    background: #ffffff;
+    border: 2px solid #000000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.theme-light-high-contrast .card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.theme-light-high-contrast input,
+.theme-light-high-contrast textarea,
+.theme-light-high-contrast select {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    color: #000000;
+}
+
+.theme-light-high-contrast input:focus,
+.theme-light-high-contrast textarea:focus,
+.theme-light-high-contrast select:focus {
+    border-color: #333333;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+}
+
+.theme-light-high-contrast button {
+    background-color: #000000;
+    color: #ffffff;
+    font-weight: 900;
+    border: none;
+}
+
+.theme-light-high-contrast button:hover {
+    background-color: #1a1a1a;
+}
+
+.theme-light-high-contrast button.btn-secondary {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+}
+
+.theme-light-high-contrast button.btn-secondary:hover {
+    background-color: #f5f5f5;
+}
+
+.theme-light-high-contrast::-webkit-scrollbar-track {
+    background: #e5e5e5;
+}
+
+.theme-light-high-contrast::-webkit-scrollbar-thumb {
+    background: #666666;
+    border: 2px solid #e5e5e5;
+}
+
+.theme-light-high-contrast::-webkit-scrollbar-thumb:hover {
+    background: #444444;
+}

@@ -1,0 +1,61 @@
+/* ===================================
+   الشريط العلوي والجداول ودعم LTR
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   تأثير زجاجي لبطاقات التحميل
+   =================================== */
+.glass-card {
+    backdrop-filter: blur(16px);
+    background: rgba(17, 24, 39, 0.7);
+    border: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+/* ===================================
+   شريط التبويب العلوي (header)
+   =================================== */
+header {
+    border-bottom-width: 3px !important;
+    border-image: linear-gradient(90deg, var(--gold-500), var(--gold-300), var(--gold-500)) 1;
+}
+
+.theme-light-high-contrast header {
+    border-image: linear-gradient(90deg, #000, #555, #000) 1;
+}
+
+/* ===================================
+   تحسين الجداول
+   =================================== */
+table {
+    border-collapse: collapse;
+}
+
+th {
+    background: rgba(0, 0, 0, 0.3);
+    font-weight: 700;
+}
+
+tr:hover td {
+    background: rgba(245, 158, 11, 0.03);
+}
+
+.theme-light-high-contrast th {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.theme-light-high-contrast tr:hover td {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+/* ===================================
+   دعم LTR
+   =================================== */
+html[dir="ltr"] .text-right { text-align: left; }
+html[dir="ltr"] .text-left { text-align: right; }
+html[dir="ltr"] .mr-auto { margin-left: auto; margin-right: 0; }
+html[dir="ltr"] .ml-auto { margin-right: auto; margin-left: 0; }
+html[dir="ltr"] .splash-subtitle { direction: ltr; }
+html[dir="ltr"] .justify-end { justify-content: flex-start; }
+html[dir="ltr"] .justify-start { justify-content: flex-end; }
+html[dir="ltr"] .braille-dot-btn { float: none; }
+#splash-screen[dir="ltr"] .splash-title { direction: ltr; }

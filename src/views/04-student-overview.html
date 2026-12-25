@@ -1,0 +1,93 @@
+    <!-- ==================== المحتوى الأساسي ==================== -->
+    <main id="main-content" class="w-full p-4">
+
+        <!-- Offline indicator -->
+        <div id="offline-banner" class="hidden p-3 text-white font-bold text-center rounded-xl" role="status" aria-live="polite" aria-atomic="true">
+            <span id="offline-text" data-i18n="offlineStatus">غير متصل — يتم استخدام البيانات المحلية</span>
+        </div>
+
+        <!-- ==================== 1. واجهة الطالب ==================== -->
+        <section id="view-student" class="hidden">
+            <div class="flex flex-col justify-between items-start gap-4">
+                <div>
+                    <h1  id="student-welcome-msg" tabindex="-1">مرحباً بك يا بطل في كلاود سكول</h1>
+                    <p class="text-lg">استخدم لوحة المفاتيح أو اللمس للتنقل. المساعد الصوتي يقرأ لك كل شيء بالذكاء الاصطناعي فائق الوضوح.</p>
+                </div>
+                <div class="p-3 border-2 border-current rounded-xl font-bold flex flex-col text-center">
+                    <span> رمز دخولك السريع:</span>
+                    <span class="text-2xl tracking-widest" id="student-pin-display" aria-label="رمز الدخول">----</span>
+                </div>
+            </div>
+
+            <!-- بطاقة إحصائيات سريعة -->
+            <div id="student-stats-card" class="gap-4">
+                <div class="card p-4 rounded-xl border-2 border-current text-center">
+                    <span class="font-black" id="stat-quizzes">0</span>
+                    <span class="block text-sm">اختبارات محلولة</span>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center">
+                    <span class="font-black" id="stat-avg-score">--</span>
+                    <span class="block text-sm">متوسط الدرجات</span>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center">
+                    <span class="font-black" id="stat-books">0</span>
+                    <span class="block text-sm">كتب مطالعة</span>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center">
+                    <span class="font-black" id="stat-games">0</span>
+                    <span class="block text-sm">ألعاب لعبت</span>
+                </div>
+            </div>
+
+            <!-- أزرار الأقسام الرئيسية -->
+            <div >
+
+                <button data-student-section="books" class="section-card-primary card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="تصفح الكتب والمقررات الدراسية المرفوعة">
+                    <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <span class="text-2xl font-black mt-4 block">المناهج والكتب</span>
+                    <span class="text-sm">استمع للمقررات بصوت الذكاء الاصطناعي الطبيعي</span>
+                </button>
+
+                <button data-student-section="assignments" class="section-card-primary card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="حل الواجبات والاختبارات المتاحة">
+                    <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block">الواجبات والاختبارات</span>
+                    <span class="text-sm">اختبارات صوتية تفاعلية وكتابة ببرايل</span>
+                </button>
+
+                <button data-student-section="image-describer" class="section-card-secondary card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="واصف المخططات والرسوم البيانية بالذكاء الاصطناعي">
+                    <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block">واصف الرسوم البيانية</span>
+                    <span class="text-sm">ارفع أي رسم بياني أو شكل توضيحي ليقوم Gemini بوصفه صوتياً</span>
+                </button>
+
+                <button data-student-section="games" class="section-card-secondary card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="قسم الألعاب التنافسية والذكاء الصوتي">
+                    <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    <span class="text-2xl font-black mt-4 block">ساحة الألعاب والقصص</span>
+                    <span class="text-sm">تحدي الثواني والراوي والقصص التفاعلية الذكية</span>
+                </button>
+
+                <button data-student-section="ai-tutor" class="section-card-secondary card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="المعلم الافتراضي الصوتي المتاح دائماً">
+                    <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block">المعلم الذكي الافتراضي</span>
+                    <span class="text-sm">تحدث مباشرة وسل معلمك المساعد عن أي درس</span>
+                </button>
+
+                <button data-student-section="dialogic-classroom" class="section-card-accent card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="التعليم بالحوار الصوتي الذكي" style="border-color:#22c55e">
+                    <svg  style="color:#22c55e" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block" style="color:#22c55e">الفصل الذكي الحواري</span>
+                    <span class="text-sm">تعلّم بالحوار الصوتي التفاعلي — المدرس الخصوصي الذكي</span>
+                </button>
+
+                <button data-student-section="study-group" class="section-card-accent card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="المذاكر الجماعي الصوتي" style="border-color:#a78bfa">
+                    <svg  style="color:#a78bfa" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block" style="color:#a78bfa">المذاكر الجماعي الصوتي</span>
+                    <span class="text-sm">ناقش زملاءك والوسيط الذكي في جلسة صوتية جماعية</span>
+                </button>
+
+                <button data-student-section="dashboard" class="section-card-accent card p-8 text-right flex flex-col justify-between items-start large-touch-target btn-interactive" aria-label="لوحة متابعة التقدم والإحصائيات" style="border-color:#fbbf24">
+                    <svg  style="color:#fbbf24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span class="text-2xl font-black mt-4 block" style="color:#fbbf24">لوحة متابعة التقدم</span>
+                    <span class="text-sm">إحصائياتك: الاختبارات، الكتب، والألعاب</span>
+                </button>
+            </div>
+

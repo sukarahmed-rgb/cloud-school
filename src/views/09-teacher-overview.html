@@ -1,0 +1,54 @@
+
+        <!-- ==================== 2. واجهة المعلم ==================== -->
+        <section id="view-teacher" class="hidden">
+            <h1 class="font-bold" tabindex="-1" id="teacher-dashboard-heading"> لوحة قيادة المعلم</h1>
+
+            <!-- إحصائيات سريعة -->
+            <div class="gap-4" id="teacher-stats-cards" role="region" aria-label="إحصائيات سريعة">
+                <div class="card p-4 rounded-xl border-2 border-current text-center bg-slate-900">
+                    <div class="font-bold text-yellow-400" id="stat-total-students">0</div>
+                    <div class="text-sm">عدد الطلاب</div>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center bg-slate-900">
+                    <div class="font-bold text-green-400" id="stat-total-quizzes">0</div>
+                    <div class="text-sm">عدد الاختبارات</div>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center bg-slate-900">
+                    <div class="font-bold text-blue-400" id="stat-avg-score-teacher">0</div>
+                    <div class="text-sm">متوسط الدرجات</div>
+                </div>
+                <div class="card p-4 rounded-xl border-2 border-current text-center bg-slate-900">
+                    <div class="font-bold text-purple-400" id="stat-completion">0%</div>
+                    <div class="text-sm">نسبة الإكمال</div>
+                </div>
+            </div>
+
+            <!-- توزيع الدرجات -->
+            <div class="card p-6 border-2 border-current" role="region" aria-label="توزيع الدرجات">
+                <h3 class="text-xl font-bold"> توزيع الدرجات</h3>
+                <div id="grade-distribution" >
+                    <p >لا توجد درجات بعد لعرض التوزيع.</p>
+                </div>
+            </div>
+
+            <!-- أداء الطلاب -->
+            <div class="card p-6 border-2 border-current" role="region" aria-label="جدول أداء الطلاب">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <h3 class="text-xl font-bold"> أداء الطلاب التفصيلي</h3>
+                    <button id="btn-export-report" class="px-4 py-2 text-white font-bold rounded btn-interactive"> إنشاء تقرير نصي</button>
+                </div>
+                <div >
+                    <table class="w-full text-right border border-current">
+                        <thead>
+                            <tr class="text-white">
+                                <th class="p-2 border border-current text-sm">الطالب</th>
+                                <th class="p-2 border border-current text-sm">الاختبارات</th>
+                                <th class="p-2 border border-current text-sm">المعدل</th>
+                                <th class="p-2 border border-current text-sm">الأعلى</th>
+                                <th class="p-2 border border-current text-sm">الأدنى</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-performance-tbody"></tbody>
+                    </table>
+                </div>
+            </div>

@@ -1,0 +1,73 @@
+/* ===================================
+   السمة الكلاسيكية
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   3. السمة الكلاسيكية (ذهبية موحّدة)
+   =================================== */
+.theme-classic {
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    color: #f8fafc;
+}
+
+.theme-classic .card {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.4);
+}
+
+.theme-classic .card:hover {
+    border-color: rgba(245, 158, 11, 0.4);
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.5);
+}
+
+.theme-classic input,
+.theme-classic textarea,
+.theme-classic select {
+    background-color: #0f172a;
+    border: 1px solid var(--slate-700);
+    color: #f8fafc;
+    transition: var(--transition-smooth);
+}
+
+.theme-classic input:focus,
+.theme-classic textarea:focus,
+.theme-classic select:focus {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+.theme-classic button {
+    background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+    color: #ffffff;
+    font-weight: 700;
+    border: none;
+}
+
+.theme-classic button:hover {
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+}
+
+.theme-classic button.btn-secondary {
+    background: rgba(51, 65, 85, 0.5);
+    color: #f8fafc;
+    border: 1px solid var(--slate-700);
+}
+
+.theme-classic button.btn-secondary:hover {
+    background: rgba(51, 65, 85, 0.8);
+}
+
+.theme-classic::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+.theme-classic::-webkit-scrollbar-thumb {
+    background: var(--gold-600);
+    border: 2px solid #0f172a;
+}
+
+.theme-classic::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-500);
+}

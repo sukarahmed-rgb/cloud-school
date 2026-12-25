@@ -23,10 +23,11 @@
     "lighthouse": "lhci autorun --collect.noCleanup=true",
     "bundle:analyze": "vite-bundle-visualizer -o reports/bundle-stats.html",
     "css": "tailwindcss -i ./styles/utilities.css -o ./public/utilities.css --minify",
-    "predev": "npm run css",
-    "prebuild": "npm run css",
+    "predev": "npm run css && npm run html",
+    "prebuild": "npm run css && npm run html",
     "pretest:ui": "npm run css",
-    "test:live": "node --test tests/integration/worker-api.test.mjs"
+    "test:live": "node --test tests/integration/worker-api.test.mjs",
+    "html": "node tools/build-html.mjs"
   },
   "lint-staged": {
     "*.js": [

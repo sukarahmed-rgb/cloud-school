@@ -1,0 +1,56 @@
+
+        <!-- ==================== 4. لوحة تحكم الإدارة ==================== -->
+        <section id="view-admin" class="hidden">
+            <h1 class="font-bold" tabindex="-1" id="admin-dashboard-heading"> لوحة تحكم إدارة مدرسة سكول</h1>
+            <p class="text-lg">سجل إداري للطلاب. إنشاء سجل هنا لا ينشئ حساب دخول أو رمز مصادقة. إدارة الوصول الحقيقية في قسم الفصول والصلاحيات أدناه.</p>
+            <div >
+                <div class="card p-6 border-2 border-current">
+                    <h3 class="text-2xl font-bold"> إضافة طالب جديد للمنصة</h3>
+                    <form data-action="admin-student-form" >
+                        <div>
+                            <label for="admin-student-name" class="block font-bold">اسم الطالب رباعي:</label>
+                            <input type="text" id="admin-student-name" required class="w-full p-3 rounded" placeholder="مثل: أحمد خالد">
+                        </div>
+                        <div>
+                            <label for="admin-student-grade" class="block font-bold">الصف الدراسي:</label>
+                            <input type="text" id="admin-student-grade" required class="w-full p-3 rounded" placeholder="مثل: الصف العاشر">
+                        </div>
+                        <button type="submit" class="w-full p-4 bg-yellow-500 text-black font-black rounded-xl btn-interactive">إضافة سجل طالب</button>
+                    </form>
+                </div>
+                <div class="card p-6 border-2 border-current">
+                    <h3 class="text-2xl font-bold"> سجل الطلاب الإداري</h3>
+                    <div >
+                        <table class="w-full text-right text-sm">
+                            <thead>
+                                <tr class="text-white">
+                                    <th class="p-2 border">اسم الطالب</th>
+                                    <th class="p-2 border">الصف الدراسي</th>
+                                    <th class="p-2 border">رمز الدخول PIN</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-students-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات الاتصال بالخادم الوسيط -->
+            <div class="card p-6 border-2 border-current bg-slate-900 text-white">
+                <h3 class="text-2xl font-bold text-green-400" data-i18n="proxySecurityTitle">🔒 أمان البنية التحتية</h3>
+                <p class="text-sm" data-i18n="proxySecurityDesc">مفتاح Gemini API يُرسل مباشرة للخادم الوسيط ولا يُخزَّن في كود المصدر. المفتاح يُحفَظ في المتصفح بشكل مشوَّش (obfuscated) لاستخدامك الجلسات القادمة — يمكنك مسحه من الإعدادات في أي وقت.</p>
+                <div class="flex items-center gap-3 p-3 rounded-lg">
+                    <span id="proxy-status-icon" class="text-xl">⏳</span>
+                    <span data-i18n="proxyStatus">الخادم الوسيط</span>: <span id="proxy-status">جاري الاتصال...</span>
+                </div>
+                <div >
+                    <label for="proxy-url-input" class="block font-bold text-sm" data-i18n="proxyUrlLabel">رابط الخادم الوسيط:</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="proxy-url-input" class="flex-1 p-2 rounded text-black font-mono text-sm" placeholder="https://cloud-school-api.cloud-school-subdomain.workers.dev" dir="ltr">
+                        <button id="btn-save-proxy-url" class="px-4 py-2 bg-green-600 text-white font-bold rounded btn-interactive text-sm" data-i18n="proxyUrlSave">حفظ</button>
+                        <button id="btn-reset-proxy-url" class="px-4 py-2 bg-gray-600 text-white font-bold rounded btn-interactive text-sm" data-i18n="proxyUrlReset">إعادة تعيين</button>
+                    </div>
+                    <p class="text-xs" data-i18n="proxyProduction">للإنتاج: استخدم Cloudflare Worker — انسخ <code class="rounded">worker/index.js</code> إلى Cloudflare Dashboard</p>
+                </div>
+            </div>
+        </section>

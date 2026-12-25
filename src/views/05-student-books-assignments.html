@@ -1,0 +1,122 @@
+            <!-- منطقة عرض المكونات الفرعية -->
+            <div id="student-section-container" class="hidden card p-6 border-4 border-current">
+                <div class="flex justify-between items-center border-current mb-6">
+                    <h3 id="student-section-title" class="font-black" tabindex="-1">عنوان القسم</h3>
+                    <button data-action="close-section" class="px-6 py-2 bg-red-600 text-white font-black rounded-lg text-lg large-touch-target btn-interactive">إغلاق </button>
+                </div>
+
+                <!-- 1. المناهج والكتب -->
+                <div id="student-sub-books" class="hidden">
+                    <p class="font-bold text-xl">اختر كتاباً من المقررات الدراسية المتاحة:</p>
+                    <div id="student-books-grid" class="gap-4"></div>
+                    <div id="audiobook-player" class="hidden p-4 bg-black text-white border-2 border-current rounded-xl mt-6 bg-slate-900">
+                        <p class="font-bold text-lg text-yellow-300" id="audiobook-playing-title">جاري تشغيل: كيمياء الصف العاشر</p>
+                        <div class="flex items-center gap-4 mt-4 flex-wrap">
+                            <button data-action="audiobook-tts" class="p-3 bg-yellow-500 text-black font-bold rounded btn-interactive">تشغيل النطق بالذكاء الاصطناعي </button>
+                            <button data-action="summarize-book" class="p-3 bg-purple-600 text-white font-bold rounded btn-interactive">تلخيص ذكي للمنهج </button>
+                            <button data-action="audiobook-stop" class="p-3 bg-red-600 text-white font-bold rounded btn-interactive">إيقاف نهائي </button>
+                        </div>
+                        <div id="book-ai-summary-box" class="mt-4 p-4 bg-slate-800 border-2 rounded-lg hidden">
+                            <h4 class="text-xl font-bold text-purple-400"> تلخيص ذكي مسموع:</h4>
+                            <p id="book-ai-summary-text" class="text-white font-bold"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. الواجبات والاختبارات -->
+                <div id="student-sub-assignments" class="hidden">
+                    <p class="font-bold text-xl">الاختبارات المتاحة لك حالياً:</p>
+                    <div id="student-assignments-list" ></div>
+
+                    <div id="active-quiz-panel" class="hidden p-6 border-2 border-current rounded-xl">
+                        <div class="flex justify-between items-center flex-wrap gap-4 bg-black text-yellow-300 p-4 rounded-lg">
+                            <h4 class="text-2xl font-black" id="active-quiz-title">اختبار العلوم الأول</h4>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">⏱ العداد الصوتي:</span>
+                                <span id="active-quiz-timer" class="text-2xl font-bold">10:00</span>
+                            </div>
+                        </div>
+
+                        <div id="quiz-question-container" >
+                            <p id="quiz-question-text" class="text-2xl font-bold">السؤال هنا...</p>
+                            <div class="gap-4">
+                                <button id="btn-opt-A" class="p-6 text-right border-4 border-current rounded-xl text-xl font-bold large-touch-target flex items-center justify-between btn-interactive">
+                                    <span>أ) خيار واحد</span>
+                                    <span class="text-sm font-mono">[مساحة لمسية أ]</span>
+                                </button>
+                                <button id="btn-opt-B" class="p-6 text-right border-4 border-current rounded-xl text-xl font-bold large-touch-target flex items-center justify-between btn-interactive">
+                                    <span>ب) خيار اثنين</span>
+                                    <span class="text-sm font-mono">[مساحة لمسية ب]</span>
+                                </button>
+                                <button id="btn-opt-C" class="p-6 text-right border-4 border-current rounded-xl text-xl font-bold large-touch-target flex items-center justify-between btn-interactive">
+                                    <span>ج) خيار ثلاثة</span>
+                                    <span class="text-sm font-mono">[مساحة لمسية ج]</span>
+                                </button>
+                                <button id="btn-opt-D" class="p-6 text-right border-4 border-current rounded-xl text-xl font-bold large-touch-target flex items-center justify-between btn-interactive">
+                                    <span>د) خيار أربعة</span>
+                                    <span class="text-sm font-mono">[مساحة لمسية د]</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="quiz-text-input-section" class="border-current hidden">
+                            <p class="font-bold text-xl">اكتب إجابتك النصية للواجب أدناه باستخدام إحدى الوسائل المتاحة:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btn-mic-input" class="p-3 bg-blue-600 text-white font-bold rounded-lg flex items-center gap-2 btn-interactive"> إجابة صوتية (Speech-to-Text)</button>
+                                <button data-action="toggle-screen-braille" class="p-3 bg-purple-600 text-white font-bold rounded-lg btn-interactive">⌨ كيبورد برايل للشاشة (أزرار ضخمة)</button>
+                                <button data-action="toggle-perkins" class="p-3 text-white font-bold rounded-lg btn-interactive"> محاكي Perkins (F,D,S - J,K,L)</button>
+                                <button data-action="braille-evaluate" class="p-3 bg-yellow-500 text-black font-bold rounded-lg btn-interactive"> تدقيق ومصحح برايل الذكي</button>
+                            </div>
+
+                            <div >
+                                <label for="assignment-student-answer" class="block font-bold text-lg">النص المكتوب حالياً ببرايل أو بالصوت:</label>
+                                <textarea id="assignment-student-answer" rows="4" class="w-full p-4 rounded-xl text-xl font-bold border-2 border-current bg-black text-white" placeholder="إجابتك ستظهر هنا..."></textarea>
+                            </div>
+
+                            <div id="braille-evaluation-box" class="p-4 bg-slate-900 border-2 rounded-lg hidden">
+                                <h4 class="text-lg font-bold text-yellow-400"> تقييم وتصحيح لغة برايل من Gemini:</h4>
+                                <p id="braille-evaluation-text" class="text-white font-bold"></p>
+                            </div>
+
+                            <!-- لوحة برايل الشاشة -->
+                            <div id="screen-braille-keyboard" class="hidden p-4 border-2 rounded-xl bg-slate-900">
+                                <p class="text-center font-bold text-white">اضغط على النقاط لتشكيل الحرف العربي، ثم انقر على (أدخل الحرف)</p>
+                                <div class="gap-4 max-w-xs">
+                                    <div class="flex flex-col gap-4">
+                                        <button id="dot-1" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">1</button>
+                                        <button id="dot-2" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">2</button>
+                                        <button id="dot-3" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">3</button>
+                                    </div>
+                                    <div class="flex flex-col gap-4">
+                                        <button id="dot-4" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">4</button>
+                                        <button id="dot-5" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">5</button>
+                                        <button id="dot-6" aria-pressed="false" class="braille-dot-btn bg-gray-600 text-white font-bold text-2xl btn-interactive">6</button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center gap-2 mt-4 flex-wrap">
+                                    <button data-action="enter-braille" class="p-3 bg-green-600 text-white font-bold rounded btn-interactive">إدخل الحرف </button>
+                                    <button data-action="clear-braille" class="p-3 bg-gray-600 text-white font-bold rounded btn-interactive">مسح الخلايا </button>
+                                    <button data-action="add-space" class="p-3 text-white font-bold rounded btn-interactive">مسافة ⌴</button>
+                                    <button data-action="delete-char" class="p-3 bg-red-600 text-white font-bold rounded btn-interactive">مسح حرف ⌫</button>
+                                </div>
+                                <div class="text-center text-yellow-300 font-bold" id="braille-char-preview">الحرف المشكل حالياً: لا يوجد</div>
+                            </div>
+
+                            <!-- محاكي Perkins -->
+                            <div id="perkins-braille-keyboard" class="hidden p-4 border-2 rounded-xl bg-slate-900 text-white" tabindex="-1" aria-label="لوحة بيركنز للكتابة بطريقة برايل">
+                                <p class="font-bold text-yellow-300"> وضع Perkins مفعل الآن!</p>
+                                <p class="text-sm">ضع أصابع يدك اليسرى على <kbd class="px-2 py-1 rounded text-red-400">F, D, S</kbd> (تمثل النقاط 1، 2، 3) وأصابع يدك اليمنى على <kbd class="px-2 py-1 rounded text-red-400">J, K, L</kbd> (تمثل النقاط 4, 5, 6).</p>
+                                <p class="text-sm">اضغط على المفاتيح معاً في نفس الوقت لتوليد الأحرف باللغة العربية! واضغط <kbd class="px-2 py-1 rounded">Space</kbd> للمسافة و <kbd class="px-2 py-1 rounded">Backspace</kbd> للحذف.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between flex-wrap gap-4">
+                            <div class="flex items-center gap-4">
+                                <button id="btn-voice-exam-toggle" class="p-4 bg-yellow-500 text-black font-bold text-xl rounded-xl large-touch-target btn-interactive">تفعيل الوضع الناطق </button>
+                                <span id="voice-exam-status" class="text-lg font-bold text-yellow-300"></span>
+                            </div>
+                            <button data-action="submit-quiz" class="p-4 bg-green-600 text-white font-bold text-xl rounded-xl w-full large-touch-target btn-interactive">إرسال الإجابة النهائية </button>
+                        </div>
+                    </div>
+                </div>
+

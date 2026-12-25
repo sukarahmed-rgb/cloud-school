@@ -1,0 +1,97 @@
+
+            <!-- قسم رفع المحتوى (قديم) -->
+            <div >
+                <h3 class="text-2xl font-bold">رفع المناهج والاختبارات</h3>
+                <div >
+                <div class="card p-6 border-2 border-current">
+                    <h3 class="text-2xl font-bold"> رفع كتاب أو وحدة تعليمية جديدة</h3>
+                    <form data-action="teacher-book-form" >
+                        <div>
+                            <label for="teacher-book-title" class="block font-bold">عنوان الكتاب/المقرر الدراسي:</label>
+                            <input type="text" id="teacher-book-title" required class="w-full p-3 rounded" placeholder="مثل: جغرافيا الوطن العربي">
+                        </div>
+                        <div>
+                            <label for="teacher-book-audio" class="block font-bold">رابط المادة الصوتية (Audiobook URL - اختياري):</label>
+                            <input type="url" id="teacher-book-audio" class="w-full p-3 rounded" placeholder="https://example.com/audiobook.mp3">
+                        </div>
+                        <div>
+                            <label for="teacher-book-content" class="block font-bold">المحتوى النصي الكامل للمقرر:</label>
+                            <textarea id="teacher-book-content" required rows="6" class="w-full p-3 rounded" placeholder="اكتب أو الصق محتوى الوحدة بالتفصيل ليتمكن القارئ الآلي من قراءته للطالب بسلاسة."></textarea>
+                        </div>
+                        <button type="submit" class="w-full p-4 bg-green-600 text-white font-bold rounded-xl btn-interactive">حفظ ونشر المقرر </button>
+                    </form>
+                </div>
+
+                <div class="card p-6 border-2 border-current">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <!-- [إصلاح #7] إصلاح إملائي: "الاختبار" بدلاً من "الافتبار" -->
+                        <h3 class="text-2xl font-bold"> إنشاء واجب أو اختبار تفاعلي</h3>
+                        <button data-action="generate-ai-quiz" id="btn-ai-generate" class="px-3 py-1 bg-purple-600 text-white text-xs font-bold rounded btn-interactive">توليد ذكي بالذكاء الاصطناعي </button>
+                    </div>
+                    <form data-action="teacher-quiz-form" >
+                        <div>
+                            <label for="teacher-quiz-title" class="block font-bold">عنوان الواجب/الاختبار:</label>
+                            <input type="text" id="teacher-quiz-title" required class="w-full p-3 rounded" placeholder="مثل: اختبار الكيمياء الأسبوعي">
+                        </div>
+                        <div>
+                            <label for="teacher-quiz-type" class="block font-bold">نوع السؤال الرئيسي:</label>
+                            <select id="teacher-quiz-type" class="w-full p-3 rounded text-black font-bold">
+                                <option value="mcq">اختيار من متعدد (MCQ) - صوتي تفاعلي</option>
+                                <option value="text">سؤال مقالي نصي (يتطلب حل ببرايل أو بالصوت)</option>
+                            </select>
+                        </div>
+                        <div id="teacher-mcq-fields" >
+                            <div>
+                                <label for="teacher-quiz-q" class="block font-bold">السؤال:</label>
+                                <input type="text" id="teacher-quiz-q" class="w-full p-3 rounded" placeholder="ما هي الصيغة الكيميائية للماء؟">
+                            </div>
+                            <div class="gap-2">
+                                <input type="text" id="teacher-quiz-oa" class="p-3 rounded" placeholder="الخيار أ" aria-label="الخيار أ">
+                                <input type="text" id="teacher-quiz-ob" class="p-3 rounded" placeholder="الخيار ب" aria-label="الخيار ب">
+                                <input type="text" id="teacher-quiz-oc" class="p-3 rounded" placeholder="الخيار ج" aria-label="الخيار ج">
+                                <input type="text" id="teacher-quiz-od" class="p-3 rounded" placeholder="الخيار د" aria-label="الخيار د">
+                            </div>
+                            <div>
+                                <label for="teacher-quiz-correct" class="block font-bold">الخيار الصحيح:</label>
+                                <select id="teacher-quiz-correct" class="w-full p-3 rounded text-black font-bold">
+                                    <option value="A">أ</option>
+                                    <option value="B">ب</option>
+                                    <option value="C">ج</option>
+                                    <option value="D">د</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="teacher-text-fields" class="hidden">
+                            <div>
+                                <label for="teacher-quiz-text-q" class="block font-bold">السؤال المقالي:</label>
+                                <input type="text" id="teacher-quiz-text-q" class="w-full p-3 rounded" placeholder="تحدث عن أهمية الأكسجين للحياة؟">
+                            </div>
+                            <div>
+                                <label for="teacher-quiz-ideal-ans" class="block font-bold">الإجابة النموذجية (لتقييم الذكاء الاصطناعي):</label>
+                                <textarea id="teacher-quiz-ideal-ans" rows="3" class="w-full p-3 rounded" placeholder="الإجابة النموذجية التي سيقوم مصحح الذكاء الاصطناعي بالمقارنة بناءً عليها..."></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full p-4 bg-blue-600 text-white font-bold rounded-xl btn-interactive">حفظ ونشر الواجب </button>
+                    </form>
+                </div>
+            </div>
+            </div>
+
+            <div class="card p-6 border-2 border-current">
+                <h3 class="text-2xl font-bold"> إجابات الطلاب المرفوعة والمصححة في الوقت الفعلي</h3>
+                <div >
+                    <table class="w-full text-right border border-current">
+                        <thead>
+                            <tr class="text-white">
+                                <th class="p-3 border border-current">الطالب</th>
+                                <th class="p-3 border border-current">الواجب/الاختبار</th>
+                                <th class="p-3 border border-current">الإجابة المرفوعة</th>
+                                <th class="p-3 border border-current">التقييم الفوري للـ AI والمصحح</th>
+                                <th class="p-3 border border-current">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-submissions-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>

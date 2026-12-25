@@ -1,0 +1,62 @@
+/* ===================================
+   الكروت وأشرطة التمرير والعناوين
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   الكروت (وهم عام — كل Theme عنده تخصيصه فوق)
+   =================================== */
+.card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: var(--card-radius);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+/* ===================================
+   شريط التمرير العام
+   =================================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--navy-900);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gold-600);
+    border-radius: 4px;
+    border: 2px solid var(--navy-900);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-500);
+}
+
+/* ===================================
+   toolbar groups
+   =================================== */
+.toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.border-current\/20 {
+    border-color: rgba(251, 191, 36, 0.2);
+}
+
+.theme-light-high-contrast .border-current\/20 {
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* ===================================
+   توهج العناوين
+   =================================== */
+h2, h3 {
+    text-shadow: 0 0 24px rgba(245, 158, 11, 0.06);
+}

@@ -1,0 +1,99 @@
+
+    <!-- ==================== الشريط العلوي ==================== -->
+    <header class="border-current p-4">
+        <div class="flex flex-col justify-between items-center gap-4">
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="border-2 border-current rounded-lg font-black text-2xl flex items-center gap-2">
+                    <svg  viewBox="0 0 400 400" aria-hidden="true">
+                        <g transform="translate(200,190)">
+                            <path d="M-100,25 Q-100,-35 -55,-50 Q-20,-75 20,-60 Q60,-75 95,-45 Q115,-25 105,5 Q120,25 100,35 L-100,35 Q-120,25 -100,25 Z" fill="#f59e0b"/>
+                            <rect x="-45" y="5" width="90" height="60" rx="4" fill="#080c1a" stroke="#f59e0b" stroke-width="2"/>
+                            <polygon points="-55,5 0,-30 55,5" fill="#f59e0b"/>
+                            <rect x="-7" y="35" width="14" height="30" rx="6" fill="#f59e0b"/>
+                            <rect x="-36" y="12" width="18" height="18" rx="2" fill="#6366f1" opacity="0.9"/>
+                            <rect x="18" y="12" width="18" height="18" rx="2" fill="#6366f1" opacity="0.9"/>
+                        </g>
+                    </svg>
+                    <span>Cloud School</span>
+                </div>
+                <span class="header-extra text-xs bg-red-600 text-white px-2 py-1 font-bold animate-pulse" aria-hidden="true">
+                    المساعد الصوتي نشط
+                </span>
+
+                <div id="audio-visual-wave" class="header-extra flex items-center" aria-hidden="true">
+                    <div class="audio-wave-bar"></div>
+                    <div class="audio-wave-bar"></div>
+                    <div class="audio-wave-bar"></div>
+                    <div class="audio-wave-bar"></div>
+                    <div class="audio-wave-bar"></div>
+                </div>
+
+                <span id="user-id-display" class="text-xs border border-current px-2 py-1 font-mono" aria-label="معرف المستخدم">
+                    مرحباً بك
+                </span>
+                <span id="active-user-badge" class="text-xs bg-yellow-500 text-black font-bold px-2 py-1"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center" role="toolbar" aria-label="أدوات الوصول الفوري">
+
+                <span class="toolbar-group flex items-center" role="group" aria-label="لغة المنصة والمرحلة العمرية">
+                    <button id="lang-toggle" class="p-2 border-2 rounded text-xs font-bold" aria-label="عربي / English">عربي / English</button>
+                    <button id="btn-age-level" class="p-2 border-2 rounded text-xs font-bold" aria-label="المرحلة العمرية">
+                         العمر: تلقائي
+                    </button>
+                </span>
+
+                <span class="toolbar-group flex items-center" role="group" aria-label="ألوان الشاشة">
+                    <button data-theme="dark-hc" aria-pressed="false" class="p-2 border-2 border-current rounded text-xs font-bold" aria-label="النمط الداكن عالي التباين" data-i18n="themeDark" style="background:rgba(245,158,11,0.15)">أصفر/أسود</button>
+                    <button data-theme="light-hc" aria-pressed="false" class="p-2 border-2 border-current rounded text-xs font-bold" aria-label="النمط الفاتح عالي التباين" data-i18n="themeLight">أسود/أبيض</button>
+                    <button data-theme="classic" aria-pressed="false" class="p-2 border-2 border-current rounded text-xs font-bold" aria-label="النمط الكلاسيكي" data-i18n="themeClassic">كلاسيك</button>
+                </span>
+
+                <span class="toolbar-group flex items-center" role="group" aria-label="حجم الخط ومحرك الصوت">
+                    <div class="flex border border-current rounded overflow-hidden">
+                        <button data-size-dir="1" class="px-3 py-1 text-lg font-black" aria-label="تكبير الخط" data-i18n-aria="fontIncrease" data-i18n="fontIncrease">+</button>
+                        <button data-size-dir="-1" class="px-3 py-1 text-lg font-black" aria-label="تصغير الخط" data-i18n-aria="fontDecrease" data-i18n="fontDecrease">-</button>
+                    </div>
+                    <button id="tts-engine-toggle" class="p-2 border-2 rounded text-xs font-bold" aria-label="تبديل محرك الصوت">
+                         Gemini
+                    </button>
+                </span>
+
+                <span class="toolbar-group flex items-center" role="group" aria-label="قارئ الشاشة والمساعد الداخلي">
+                    <button id="btn-screen-reader-mode" class="p-2 border-2 rounded text-xs font-bold flex items-center" aria-pressed="false">
+                         خارجي: معطل
+                    </button>
+                    <button id="audio-co-pilot-toggle" class="p-2 border-2 rounded text-xs font-bold flex items-center" aria-pressed="true">
+                         داخلي: مفعل
+                    </button>
+                </span>
+
+                <span class="toolbar-group flex items-center" role="group" aria-label="الإعدادات والمساعدة">
+                    <div class="flex items-center">
+                        <button id="btn-gemini-key-toggle" class="p-2 border-2 rounded text-xs font-bold" aria-label="إعداد مفتاح Gemini API"> API</button>
+                        <div id="gemini-key-input-container" class="hidden z-50 p-2 bg-slate-900 border-2 rounded-lg flex" style="min-width:280px">
+                            <input type="text" id="gemini-key-input" class="flex-1 text-xs rounded bg-black text-yellow-400 border" placeholder="AIza..." aria-label="مفتاح Gemini API" data-i18n-placeholder="geminiKeyPlaceholder" data-i18n-aria="geminiKeyInputLabel">
+                            <button id="btn-gemini-key-save" class="px-2 py-1 bg-purple-600 text-white text-xs font-bold rounded" data-i18n="geminiKeySave">حفظ</button>
+                        </div>
+                    </div>
+                    <button id="btn-notifications" class="p-2 bg-blue-600 text-white text-xs font-bold rounded hidden" aria-label="الإشعارات">
+                         <span id="notif-badge" class="bg-red-500 text-white flex items-center justify-center font-black">0</span>
+                    </button>
+                    <button id="btn-help-shortcuts" class="p-2 bg-purple-600 text-white text-xs font-bold rounded" aria-label="مساعدة الاختصارات">⌨</button>
+                </span>
+                <span class="toolbar-group toolbar-group-exit flex items-center" role="group" aria-label="الحساب">
+                    <button data-action="logout" data-i18n="logout" class="p-2 bg-red-600 text-white text-xs font-bold rounded hidden">تسجيل خروج </button>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط محاكاة الأدوار -->
+    <div id="dev-role-bar" class="text-black p-2 font-bold flex flex-wrap justify-center items-center gap-4 text-sm hidden" role="region" aria-label="محاكي أدوار المنصة">
+        <span> محاكاة الأدوار للمعاينة:</span>
+        <button data-role-switch="student" id="role-btn-student" class="px-3 py-1 rounded bg-black text-white transition">الطالب (المساعد الصوتي وبرايل)</button>
+        <button data-role-switch="teacher" id="role-btn-teacher" class="px-3 py-1 rounded bg-gray-200 text-black transition">المعلم (صناعة المناهج والواجبات)</button>
+        <button data-role-switch="parent" id="role-btn-parent" class="px-3 py-1 rounded bg-gray-200 text-black transition">ولي الأمر (الاطلاع على نشاط الطالب)</button>
+        <button data-role-switch="admin" id="role-btn-admin" class="px-3 py-1 rounded bg-gray-200 text-black transition">إدارة المدرسة (رموز الدخول السريعة)</button>
+    </div>
+

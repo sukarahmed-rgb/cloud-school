@@ -1,0 +1,52 @@
+/* ===================================
+   شاشة الترحيب
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   شاشة الترحيب
+   =================================== */
+#splash-screen {
+    will-change: opacity;
+}
+
+.splash-logo {
+    animation: splashFadeIn 1s ease-out forwards, splashFloat 3s ease-in-out infinite 1s;
+}
+
+.splash-title {
+    animation: splashFadeIn 0.8s ease-out 0.3s both;
+}
+
+.splash-subtitle {
+    animation: splashFadeIn 0.8s ease-out 0.5s both;
+}
+
+.splash-dots {
+    animation: splashFadeIn 0.8s ease-out 0.7s both;
+}
+
+.splash-dot {
+    animation: splashDotPulse 1.5s ease-in-out infinite;
+}
+
+.splash-dot:nth-child(2) { animation-delay: 0.3s; }
+.splash-dot:nth-child(3) { animation-delay: 0.6s; }
+
+.splash-skip {
+    animation: splashFadeIn 0.8s ease-out 1s both;
+}
+
+@keyframes splashFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes splashDotPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+}

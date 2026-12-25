@@ -1,0 +1,116 @@
+                <!-- 3. واصف الرسوم -->
+                <div id="student-sub-image-describer" class="hidden">
+                    <p class="font-bold text-xl">ارفع أو اختر أي صورة لمخطط بياني، رسمة توضيحية، أو درس في كتابك وسيقوم الذكاء الاصطناعي بوصفها لك بذكاء وتفصيل شديد بالصوت:</p>
+                    <div class="card p-6 rounded-xl border-2 border-current">
+                        <label for="vision-image-input" class="block font-bold text-lg"> اختر ملف الصورة (PNG, JPG):</label>
+                        <input type="file" id="vision-image-input" accept="image/*" class="w-full p-3 rounded">
+                        <div id="vision-preview-container" class="hidden text-center">
+                            <p class="font-bold text-green-400">تم تحميل الصورة بنجاح</p>
+                            <img id="vision-image-preview" src="" alt="صورة توضيحية للرفع" class="border-4 border-current rounded-lg" loading="lazy">
+                        </div>
+                        <button data-action="analyze-image" id="btn-analyze-image" class="w-full p-4 bg-purple-600 text-white font-black text-xl rounded-xl btn-interactive">تحليل ووصف الصورة بالذكاء الاصطناعي </button>
+                    </div>
+                    <div id="vision-response-box" class="hidden p-6 border-2 bg-slate-900 rounded-xl">
+                        <div class="flex justify-between items-center flex-wrap gap-2">
+                            <span class="text-purple-400 font-bold text-lg"> الوصف اللفظي التفصيلي للصورة:</span>
+                            <button data-action="speak-vision" class="px-4 py-2 bg-yellow-400 text-black font-bold rounded btn-interactive"> قراءة الوصف بصوت عالٍ</button>
+                        </div>
+                        <p id="vision-response-text" class="text-xl font-bold text-white">جاري إرسال الصورة لـ Gemini وتوليد التقرير الصوتي...</p>
+                    </div>
+                </div>
+
+                <!-- 4. ساحة الألعاب -->
+                <div id="student-sub-games" class="hidden">
+                    <!-- لوحة تعليم برايل -->
+                    <div class="p-6 border-2">
+                        <h4 class="text-2xl font-black flex items-center gap-2">
+                            <svg  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            <span>لوحة تعليم لغة برايل التفاعلية للمبتدئين ‍</span>
+                        </h4>
+                        <p class="text-sm">انقر على النقاط الستة بالأسفل لتشكيل الحرف العربي وسماع نطق الحرف فوراً بالذكاء الاصطناعي لتدريب أصابعك!</p>
+                        <div class="gap-3 max-w-xs">
+                            <div class="flex flex-col gap-3">
+                                <button id="cheat-dot-1" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">1</button>
+                                <button id="cheat-dot-2" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">2</button>
+                                <button id="cheat-dot-3" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">3</button>
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                <button id="cheat-dot-4" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">4</button>
+                                <button id="cheat-dot-5" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">5</button>
+                                <button id="cheat-dot-6" aria-pressed="false" class="braille-dot-btn text-white font-bold text-lg btn-interactive">6</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-center gap-2">
+                            <button data-action="pronounce-cheat" class="p-3 text-black font-black rounded-lg text-sm btn-interactive">انطق الحرف المشكّل </button>
+                            <button data-action="clear-cheat" class="p-3 text-white font-bold rounded-lg text-sm btn-interactive">مسح اللوحة </button>
+                        </div>
+                        <div class="text-center font-bold text-yellow-300 text-lg" id="cheat-char-preview">الحرف المشكل حالياً: لا يوجد</div>
+                    </div>
+
+                    <p class="font-bold text-lg">اختر لعبة للتنافس وتحسين مهاراتك بطريقة تفاعلية:</p>
+                    <div class="gap-4">
+                        <button data-game-type="seconds" class="p-6 border-2 border-current rounded-xl text-right transition btn-interactive">
+                            <span class="block">⏱</span>
+                            <span class="text-xl font-bold block">لعبة تحدي الثواني</span>
+                            <span class="text-xs block">أجب على أسئلة صح أم خطأ ضد عقارب الساعة ومؤثرات صوتية!</span>
+                        </button>
+                        <button data-game-type="hero" class="p-6 border-2 border-current rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">لعبة البطل ضد الوقت</span>
+                            <span class="text-xs block">تحدي فردي لكسر رقمك القياسي الشخصي في الإجابات المتتالية.</span>
+                        </button>
+                        <button data-game-type="audio-memory" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block text-purple-400">لعبة الذاكرة السمعية</span>
+                            <span class="text-xs block text-gray-300">استمع إلى تسلسل أصوات، ثم كرره — درب ذاكرتك السمعية!</span>
+                        </button>
+                        <button data-game-type="pvp" class="p-6 border-2 border-current rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">المبارزة الثنائية (Live PvP)</span>
+                            <span class="text-xs block">تحدي مباشر ضد زميل محاكى، الأسرع في الإجابة يحقق الفوز!</span>
+                        </button>
+                        <button data-game-type="ai-story" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block text-purple-400">الحكواتي الذكي التفاعلي </span>
+                            <span class="text-xs block text-gray-300">عش مغامرة وقصة تعليمية يولدها الذكاء الاصطناعي بالصوت وتخوضها بنفسك!</span>
+                        </button>
+                        <button data-game-type="math-challenge" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">تحدي الرياضيات الصوتي</span>
+                            <span class="text-xs block text-gray-300">حل مسائل رياضية تتكيف مع مستواك — من الجمع البسيط حتى التفاضل والتكامل!</span>
+                        </button>
+                        <button data-game-type="listening-quiz" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">اختبار الفهم السمعي </span>
+                            <span class="text-xs block text-gray-300">استمع لفقرة تعليمية يولدها الذكاء الاصطناعي ثم أجب عن أسئلة الفهم والاستيعاب!</span>
+                        </button>
+                        <button data-game-type="science-lab" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">محاكي التجارب العلمية </span>
+                            <span class="text-xs block text-gray-300">ادخل المختبر الافتراضي ونفّذ تجارب علمية تفاعلية بمؤثرات صوتية ثلاثية الأبعاد!</span>
+                        </button>
+                        <button data-game-type="geography-explorer" class="p-6 border-2 rounded-xl text-right transition btn-interactive">
+                            <span class="block"></span>
+                            <span class="text-xl font-bold block">مستكشف الجغرافيا </span>
+                            <span class="text-xs block text-gray-300">سافر حول العالم واستكشف القارات والمناخ والتضاريس في مغامرة جغرافية صوتية!</span>
+                        </button>
+                    </div>
+
+                    <div id="active-game-panel" class="hidden p-6 border-2 border-current rounded-xl bg-black text-white">
+                        <div class="flex justify-between items-center">
+                            <h4 id="game-title" class="text-2xl font-black text-yellow-300">اسم اللعبة</h4>
+                            <div class="flex gap-4">
+                                <span class="text-xl">النتيجة: <span id="game-score" class="font-bold">0</span></span>
+                                <span class="text-xl" id="game-timer-wrapper">الوقت: <span id="game-timer" class="font-bold">30</span></span>
+                            </div>
+                        </div>
+                        <div id="game-arena" class="text-center">
+                            <p id="game-question" class="font-bold">السؤال هنا؟</p>
+                            <div id="game-binary-options" class="flex flex-col gap-4 justify-center">
+                                <button data-action="answer-true" class="flex-1 p-8 bg-green-600 text-white font-black large-touch-target btn-interactive">نعم (صح) </button>
+                                <button data-action="answer-false" class="flex-1 p-8 bg-red-600 text-white font-black large-touch-target btn-interactive">لا (خطأ) </button>
+                            </div>
+                            <div id="game-story-options" class="hidden gap-4 max-w-2xl"></div>
+                        </div>
+                    </div>
+                </div>

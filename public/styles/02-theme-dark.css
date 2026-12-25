@@ -1,0 +1,92 @@
+/* ===================================
+   السمة الداكنة عالية التباين
+   جزء من أنماط المدرسة السحابية (public/styles/)
+   =================================== */
+/* ===================================
+   1. السمة الداكنة عالية التباين
+   =================================== */
+.theme-dark-high-contrast {
+    background: linear-gradient(135deg, #080c1a 0%, #0c1225 25%, #111935 50%, #0c1225 75%, #080c1a 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+    color: var(--gold-400);
+}
+
+.theme-dark-high-contrast .card {
+    background: linear-gradient(145deg, #111827 0%, #0f172a 100%);
+    border: 2px solid var(--gold-600);
+    box-shadow: 0 4px 24px rgba(245, 158, 11, 0.06), inset 0 1px 0 rgba(245, 158, 11, 0.05);
+}
+
+.theme-dark-high-contrast .card:hover {
+    border-color: var(--gold-500);
+    box-shadow: 0 8px 40px rgba(245, 158, 11, 0.1), inset 0 1px 0 rgba(245, 158, 11, 0.08);
+}
+
+.theme-dark-high-contrast input,
+.theme-dark-high-contrast textarea,
+.theme-dark-high-contrast select {
+    background-color: #000000;
+    border: 2px solid var(--gold-600);
+    color: var(--gold-400);
+    caret-color: var(--gold-500);
+    transition: var(--transition-smooth);
+}
+
+.theme-dark-high-contrast input:focus,
+.theme-dark-high-contrast textarea:focus,
+.theme-dark-high-contrast select:focus {
+    border-color: var(--gold-400);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.theme-dark-high-contrast button {
+    background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+    color: #080c1a;
+    font-weight: 900;
+    border: none;
+}
+
+.theme-dark-high-contrast button:hover {
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+}
+
+.theme-dark-high-contrast button.btn-secondary {
+    background: transparent;
+    color: var(--gold-400);
+    border: 2px solid var(--gold-600);
+}
+
+.theme-dark-high-contrast button.btn-secondary:hover {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: var(--gold-500);
+}
+
+.theme-dark-high-contrast .btn-accent {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #ffffff;
+}
+
+.theme-dark-high-contrast .btn-accent.btn-secondary {
+    background: transparent;
+    color: var(--color-accent-light);
+    border: 2px solid #6366f1;
+}
+
+.theme-dark-high-contrast .card > .card {
+    border-width: 1px;
+    box-shadow: none;
+}
+
+.theme-dark-high-contrast::-webkit-scrollbar-track {
+    background: var(--navy-900);
+}
+
+.theme-dark-high-contrast::-webkit-scrollbar-thumb {
+    background: var(--gold-600);
+    border: 2px solid var(--navy-900);
+}
+
+.theme-dark-high-contrast::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-500);
+}

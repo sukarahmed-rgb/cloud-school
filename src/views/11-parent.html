@@ -1,0 +1,31 @@
+
+        <!-- ==================== 3. بوابة ولي الأمر ==================== -->
+        <section id="view-parent" class="hidden">
+            <h1 class="font-bold" tabindex="-1" id="parent-dashboard-heading"> بوابة ولي الأمر لمتابعة الطالب</h1>
+            <p class="text-lg">مرحباً بك في لوحة تحكم ولي الأمر لمدرسة سكول. يمكنك هنا الاطلاع على أداء الابن ودرجاته، وتلقي التوجيهات المخصصة لصعوبات التعلم.</p>
+            <div >
+                <div class="card p-6 border-2 border-current">
+                    <h3 class="text-2xl font-bold"> سجل درجات واختبارات الابن: <span id="parent-linked-child-name" class="text-yellow-400">—</span></h3>
+                    <div id="parent-grades-list" ></div>
+                </div>
+                <div class="card p-6 border-2 bg-slate-900">
+                    <h3 class="text-2xl font-bold text-yellow-400"> آخر الإشعارات</h3>
+                    <div id="parent-notifications-list" class="overflow-y-auto">
+                        <p >لا توجد إشعارات بعد.</p>
+                    </div>
+                </div>
+                <div class="card p-6 border-2 border-current text-white">
+                    <div class="flex items-center gap-2">
+                        <span ></span>
+                        <h3 class="text-2xl font-bold text-yellow-300">تقرير الذكاء الاصطناعي لتشخيص صعوبات التعلم</h3>
+                    </div>
+                    <p class="text-sm">يقوم نظام الذكاء الاصطناعي بتحليل سلوك الطالب على المنصة لإصدار هذا التقرير التوجيهي الذكي:</p>
+                    <div class="p-4 bg-slate-900 border rounded-xl" id="ai-analytics-report-box">
+                        <p class="font-bold text-green-400"> توصيات الطبيب المعرفي للذكاء الاصطناعي :</p>
+                        <ul class="text-sm" id="ai-analytics-bullets">
+                            <li>سيظهر التقرير التوجيهي بعد جمع بيانات كافية من نشاط الطالب على المنصة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
