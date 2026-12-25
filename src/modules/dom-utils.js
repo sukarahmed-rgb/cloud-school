@@ -29,43 +29,47 @@ export function showLoading(elementId, message) {
   el.innerHTML = `<div class="loading-overlay"><span class="loading-spinner"></span><span>${escapeHtml(message)}</span></div>`;
 }
 
-export function trapFocus(container) {
-  const focusableSelector =
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-  function handleKeyDown(e) {
-    if (e.key !== 'Tab') {
-      return;
-    }
-    const elements = container.querySelectorAll(focusableSelector);
-    if (elements.length === 0) {
-      return;
-    }
-    const first = elements[0];
-    const last = elements[elements.length - 1];
-    if (e.shiftKey) {
-      if (document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
+const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Keep Tab inside the container, wrapping at either end. */
+function keepTabInside(container, e) {
+  if (e.key !== 'Tab') {
+    return;
   }
-  container.addEventListener('keydown', handleKeyDown);
+  const elements = container.querySelectorAll(FOCUSABLE);
+  if (elements.length === 0) {
+    return;
+  }
+  const first = elements[0];
+  const last = elements[elements.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+/** Stop watching once the container leaves the page. */
+function watchRemoval(container, onRemoved) {
   const observer = new MutationObserver(function () {
     try {
       if (!document.body || !document.body.contains(container)) {
         observer.disconnect();
-        container.removeEventListener('keydown', handleKeyDown);
+        onRemoved();
       }
     } catch (e) {
       observer.disconnect();
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });
+}
+
+export function trapFocus(container) {
+  const handleKeyDown = (e) => keepTabInside(container, e);
+  container.addEventListener('keydown', handleKeyDown);
+  watchRemoval(container, () => container.removeEventListener('keydown', handleKeyDown));
 }
 
 export function focusElement(elementId) {

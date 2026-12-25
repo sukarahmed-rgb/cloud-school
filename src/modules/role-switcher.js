@@ -8,11 +8,8 @@ import { renderParentDashboard, renderAdminDashboard } from './app-dashboards.js
 /** @type {string} */
 export let activeRole = 'student';
 
-/**
- * @param {string} role
- */
-export function switchRole(role) {
-  activeRole = role;
+/** Reload the panels this role's view shows. */
+function refreshRolePanels() {
   import('./security-panel.js').then((m) => m.renderSecurityPanel()).catch(console.warn);
   document.getElementById('journey-reader')?.remove();
   import('./learning-journey.js').then((m) => m.renderLearningJourney()).catch(console.warn);
@@ -20,57 +17,58 @@ export function switchRole(role) {
   import('./access-controls.js')
     .then(({ refreshAccessControls }) => refreshAccessControls())
     .catch(console.warn);
+}
 
-  document.getElementById('view-student').classList.add('hidden');
-  document.getElementById('view-teacher').classList.add('hidden');
-  document.getElementById('view-parent').classList.add('hidden');
-  document.getElementById('view-admin').classList.add('hidden');
-
+/** Hide every view, then mark the chosen role button. */
+function highlightRoleButtons(role) {
   ['student', 'teacher', 'parent', 'admin'].forEach((r) => {
     const btn = document.getElementById(`role-btn-${r}`);
-    if (btn) {
-      if (r === role) {
-        btn.className =
-          'px-3 py-1 rounded bg-black text-white font-black border-2 border-yellow-400';
-      } else {
-        btn.className = 'px-3 py-1 rounded bg-gray-200 text-black hover:bg-gray-300 transition';
-      }
+    if (!btn) {
+      return;
     }
+    btn.className =
+      r === role
+        ? 'px-3 py-1 rounded bg-black text-white font-black border-2 border-yellow-400'
+        : 'px-3 py-1 rounded bg-gray-200 text-black hover:bg-gray-300 transition';
   });
+}
 
+/** Show the chosen view and fill it. */
+function showRoleView(role) {
+  document.getElementById(`view-${role}`).classList.remove('hidden');
   if (role === 'student') {
-    document.getElementById('view-student').classList.remove('hidden');
     renderStudentStats();
-    speak(__('studentViewActive'));
   } else if (role === 'teacher') {
-    document.getElementById('view-teacher').classList.remove('hidden');
-    speak(__('teacherViewActive'));
     renderTeacherDashboard();
     renderTeacherSubmissions();
   } else if (role === 'parent') {
-    document.getElementById('view-parent').classList.remove('hidden');
-    speak(__('parentViewActive'));
     renderParentDashboard();
   } else if (role === 'admin') {
-    document.getElementById('view-admin').classList.remove('hidden');
-    speak(__('adminViewActive'));
     renderAdminDashboard();
   }
+  speak(__(`${role}ViewActive`));
+}
 
-  const focusWhenScheduled = document.activeElement;
+/** True when a dialog holds focus, or focus moved since the role switch. */
+function focusMoved(focusWhenScheduled) {
+  const activeEl = document.activeElement;
+  const inDialog =
+    activeEl instanceof HTMLElement &&
+    Boolean(activeEl.closest('[role="dialog"], [aria-modal="true"]'));
+  if (inDialog) {
+    return true;
+  }
+  // If focus moved since the role switch (the user opened a dialog, clicked
+  // a control, or a dialog just restored focus), do not yank it back to the
+  // role heading. Only auto-focus when focus is still where the switch left it.
+  return activeEl !== focusWhenScheduled;
+}
+
+/** Put focus on the view's heading, unless focus moved or a dialog holds it. */
+function focusViewHeading(role, focusWhenScheduled) {
   setTimeout(() => {
     setupAccessibleVoices();
-    const activeEl = document.activeElement;
-    const inDialog =
-      activeEl instanceof HTMLElement &&
-      Boolean(activeEl.closest('[role="dialog"], [aria-modal="true"]'));
-    if (inDialog) {
-      return;
-    }
-    // If focus moved since the role switch (the user opened a dialog, clicked
-    // a control, or a dialog just restored focus), do not yank it back to the
-    // role heading. Only auto-focus when focus is still where the switch left it.
-    if (activeEl !== focusWhenScheduled) {
+    if (focusMoved(focusWhenScheduled)) {
       return;
     }
     const viewMap = {
@@ -87,4 +85,18 @@ export function switchRole(role) {
       }
     }
   }, 200);
+}
+
+/**
+ * @param {string} role
+ */
+export function switchRole(role) {
+  activeRole = role;
+  refreshRolePanels();
+  ['student', 'teacher', 'parent', 'admin'].forEach((r) =>
+    document.getElementById(`view-${r}`).classList.add('hidden'),
+  );
+  highlightRoleButtons(role);
+  showRoleView(role);
+  focusViewHeading(role, document.activeElement);
 }

@@ -1,9 +1,14 @@
 // @ts-check
-import { __, getPrompt, getCurrentLang } from '../i18n.js';
+import { __ } from '../i18n.js';
 import { speak } from '../speech.js';
 import { playSuccess3D, playFail3D } from '../spatial-audio.js';
 import { callGeminiAPI } from '../ai-utils.js';
 import { state, getAgeLevelDifficulty, clearGameTimer, endGame } from './game-state.js';
+import { aiSystemPrompt, parseRoundJson, showAiError } from './ai-round.js';
+import { clearStoryOptions, renderOptionButtons } from './option-list.js';
+
+const SYSTEM_PROMPT_AR = 'أنت مستكشف جغرافي ومعلم تربوي متخصص في تعليم الجغرافيا للمكفوفين بطريقة مشوقة وتفاعلية. أخرج JSON نظيف فقط.';
+const SYSTEM_PROMPT_EN = 'You are a geographic explorer and educator specializing in teaching geography to blind students in an engaging interactive way. Output clean JSON only.';
 
 function getGeographyLevelText() {
   const d = getAgeLevelDifficulty();
@@ -19,37 +24,46 @@ function getGeographyLevelText() {
   return 'للمرحلة الجامعية. اسأل عن الجغرافيا الاقتصادية والجيوستراتيجية وتحليل الخرائط الديموغرافية.';
 }
 
+function geographyPrompt() {
+  return `أنشئ رحلة استكشافية جغرافية صوتية تفاعلية مناسبة ${getGeographyLevelText()} صمم مغامرة يستكشف فيها الطالب منطقة من العالم. اصنع 4 أسئلة متسلسلة، كل سؤال يكشف معلومة جديدة عن المنطقة. لكل سؤال 3 خيارات وخيار واحد صحيح. أخرج النتيجة بصيغة JSON فقط بدون markdown: { "region": "اسم المنطقة", "intro": "مقدمة مشوقة عن الرحلة", "questions": [{ "q": "السؤال", "info": "معلومة تعليمية عن المنطقة", "options": ["خيار1", "خيار2", "خيار3"], "correct": 0 }] }`;
+}
+
+function showTrip(parsed) {
+  document.getElementById('game-question').textContent = `🌍 ${parsed.region}\n\n${parsed.intro}`;
+  speak(`${__('gameGeographyWelcome')} ${parsed.region}! ${parsed.intro}`);
+  state.currentAIGameData = { questions: parsed.questions, currentQ: 0 };
+  setTimeout(function () {
+    speak(__('gameGeographyStart'));
+    setTimeout(showGeographyQuestion, 1500);
+  }, 3000);
+}
+
 async function startGeographyRound() {
-  const storyOptions = document.getElementById('game-story-options');
-  storyOptions.innerHTML = '';
+  clearStoryOptions();
   document.getElementById('game-question').textContent = __('gameGeographyLoading');
   speak(__('gameGeographyLoading'));
 
-  const levelText = getGeographyLevelText();
-  const prompt = `أنشئ رحلة استكشافية جغرافية صوتية تفاعلية مناسبة ${levelText} صمم مغامرة يستكشف فيها الطالب منطقة من العالم. اصنع 4 أسئلة متسلسلة، كل سؤال يكشف معلومة جديدة عن المنطقة. لكل سؤال 3 خيارات وخيار واحد صحيح. أخرج النتيجة بصيغة JSON فقط بدون markdown: { "region": "اسم المنطقة", "intro": "مقدمة مشوقة عن الرحلة", "questions": [{ "q": "السؤال", "info": "معلومة تعليمية عن المنطقة", "options": ["خيار1", "خيار2", "خيار3"], "correct": 0 }] }`;
-
   try {
-    const systemPrompt = getPrompt(
-      getCurrentLang(),
-      'أنت مستكشف جغرافي ومعلم تربوي متخصص في تعليم الجغرافيا للمكفوفين بطريقة مشوقة وتفاعلية. أخرج JSON نظيف فقط.',
-      'You are a geographic explorer and educator specializing in teaching geography to blind students in an engaging interactive way. Output clean JSON only.',
+    const jsonText = await callGeminiAPI(
+      geographyPrompt(),
+      aiSystemPrompt(SYSTEM_PROMPT_AR, SYSTEM_PROMPT_EN),
     );
-    const jsonText = await callGeminiAPI(prompt, systemPrompt);
-    const parsed = JSON.parse(jsonText.replace(/```json|```/g, '').trim());
-
-    document.getElementById('game-question').textContent = `🌍 ${parsed.region}\n\n${parsed.intro}`;
-    speak(`${__('gameGeographyWelcome')} ${parsed.region}! ${parsed.intro}`);
-    state.currentAIGameData = { questions: parsed.questions, currentQ: 0 };
-
-    setTimeout(function () {
-      speak(__('gameGeographyStart'));
-      setTimeout(showGeographyQuestion, 1500);
-    }, 3000);
+    showTrip(parseRoundJson(jsonText));
   } catch (e) {
-    console.error('Geography explorer error:', e);
-    document.getElementById('game-question').textContent = __('gameAIError');
-    speak(__('gameAIError'));
+    showAiError('Geography explorer', e);
   }
+}
+
+/** Say the question's fact, then show the question and its options. */
+function askGeographyQuestion(qData) {
+  if (qData.info) {
+    speak(qData.info);
+  }
+  setTimeout(function () {
+    document.getElementById('game-question').textContent = qData.q;
+    speak(qData.q);
+    renderOptionButtons(qData.options, 'emerald', answerGeographyQuestion);
+  }, 2000);
 }
 
 function showGeographyQuestion() {
@@ -61,30 +75,7 @@ function showGeographyQuestion() {
     endGame();
     return;
   }
-  const qData = state.currentAIGameData.questions[state.currentAIGameData.currentQ];
-
-  if (qData.info) {
-    speak(qData.info);
-  }
-
-  setTimeout(function () {
-    document.getElementById('game-question').textContent = qData.q;
-    speak(qData.q);
-
-    const storyOptions = document.getElementById('game-story-options');
-    storyOptions.innerHTML = '';
-    qData.options.forEach(function (opt, idx) {
-      const btn = document.createElement('button');
-      btn.className =
-        'p-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xl rounded-xl transition duration-150 text-right w-full large-touch-target border-2 border-current focus-ring btn-interactive';
-      btn.textContent = `${idx + 1}) ${opt}`;
-      btn.setAttribute('aria-label', __('storyOptionLabel', idx + 1, opt));
-      btn.addEventListener('click', function () {
-        answerGeographyQuestion(idx);
-      });
-      storyOptions.appendChild(btn);
-    });
-  }, 2000);
+  askGeographyQuestion(state.currentAIGameData.questions[state.currentAIGameData.currentQ]);
 }
 
 function answerGeographyQuestion(selectedIdx) {

@@ -16,6 +16,32 @@ export function hasConfirmedGrade(s) {
   return typeof s.initialScore === 'number' && Number.isFinite(s.initialScore) && s.initialScore >= 0 && s.initialScore <= 100 && !['pending','failed'].includes(s.syncStatus) && s.status !== 'pending_review';
 }
 
+/** How many graded answers land in each band: under 50, 50-69, 70-89, 90+. */
+function gradeDistributionOf(graded) {
+  const bands = [0, 0, 0, 0];
+  graded.forEach((s) => {
+    const sc = s.initialScore || 0;
+    if (sc < 50) {
+      bands[0]++;
+    } else if (sc < 70) {
+      bands[1]++;
+    } else if (sc < 90) {
+      bands[2]++;
+    } else {
+      bands[3]++;
+    }
+  });
+  return bands;
+}
+
+/** The rounded mean of one field, or null when there is nothing to average. */
+function averageScore(list, field) {
+  if (list.length === 0) {
+    return null;
+  }
+  return Math.round(list.reduce((sum, item) => sum + (item[field] || 0), 0) / list.length);
+}
+
 export function getStudentStats(studentName, localData) {
   const submissions = (localData.submissions || []).filter((s) => s.studentName === studentName);
   const gameProgress = localData.gameProgress || [];
@@ -24,30 +50,12 @@ export function getStudentStats(studentName, localData) {
 
   const quizCount = submissions.length;
   const graded = submissions.filter(hasConfirmedGrade);
-  const quizAvg =
-    graded.length > 0
-      ? Math.round(graded.reduce((sum, s) => sum + s.initialScore, 0) / graded.length)
-      : null;
+  const quizAvg = averageScore(graded, 'initialScore');
   const bookCount = books.length;
   const gameCount = myGames.length;
-  const gameAvg =
-    gameCount > 0
-      ? Math.round(myGames.reduce((sum, g) => sum + (g.score || 0), 0) / gameCount)
-      : null;
+  const gameAvg = averageScore(myGames, 'score');
 
-  const gradeDistribution = [0, 0, 0, 0];
-  graded.forEach((s) => {
-    const sc = s.initialScore || 0;
-    if (sc < 50) {
-      gradeDistribution[0]++;
-    } else if (sc < 70) {
-      gradeDistribution[1]++;
-    } else if (sc < 90) {
-      gradeDistribution[2]++;
-    } else {
-      gradeDistribution[3]++;
-    }
-  });
+  const gradeDistribution = gradeDistributionOf(graded);
 
   const streak = computeStudyStreak(submissions, gameProgress);
   const recentActivity = buildRecentActivity(submissions, myGames);

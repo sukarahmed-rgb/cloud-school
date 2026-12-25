@@ -20,70 +20,85 @@ export function stopAudioTracks() {
   }
 }
 
+/** Stop the recorder and release the microphone. */
+function stopRecording(micBtn) {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  stopAudioTracks();
+  isRecording = false;
+  if (micBtn) {
+    micBtn.classList.remove('bg-red-600', 'animate-pulse');
+  }
+  speak(__('micStop'));
+}
+
+/** Put the transcript where the student is working. */
+function applyTranscript(text) {
+  if (!text?.trim()) {
+    return;
+  }
+  const ans = document.getElementById('assignment-student-answer');
+  if (ans) {
+    const ansInput = /** @type {HTMLInputElement} */ (ans);
+    ansInput.value += (ansInput.value ? ' ' : '') + text.trim();
+  }
+  const aiQ = document.getElementById('ai-tutor-query');
+  const tutorPanel = document.getElementById('student-sub-ai-tutor');
+  if (aiQ && tutorPanel && !tutorPanel.classList.contains('hidden')) {
+    /** @type {HTMLInputElement} */ (aiQ).value = text.trim();
+  }
+  speak(__('micCaptureOk'));
+}
+
+/** Transcribe the finished recording into the answer field. */
+async function finishRecording() {
+  const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+  audioChunks = [];
+  try {
+    const base64 = await blobToBase64(blob);
+    applyTranscript(await transcribeAudio(base64, mediaRecorder.mimeType));
+  } catch (e) {
+    speak(__('micError'));
+  }
+  stopAudioTracks();
+}
+
+/** Ask for the microphone and start recording. */
+function startRecording(micBtn) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    speak(__('micUnsupported'));
+    return;
+  }
+  navigator.mediaDevices
+    .getUserMedia({ audio: true })
+    .then(function (stream) {
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = function (e) {
+        if (e.data.size > 0) {
+          audioChunks.push(e.data);
+        }
+      };
+      mediaRecorder.onstop = finishRecording;
+      mediaRecorder.start();
+      isRecording = true;
+      if (micBtn) {
+        micBtn.classList.add('bg-red-600', 'animate-pulse');
+      }
+      speak(__('micStart'));
+    })
+    .catch(function () {
+      speak(__('micPermission'));
+    });
+}
+
 /** Toggle audio recording on/off */
 export function toggleAudioRecording() {
   const micBtn = document.getElementById('btn-mic-input');
   if (isRecording) {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
-    stopAudioTracks();
-    isRecording = false;
-    if (micBtn) {
-      micBtn.classList.remove('bg-red-600', 'animate-pulse');
-    }
-    speak(__('micStop'));
+    stopRecording(micBtn);
   } else {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      speak(__('micUnsupported'));
-      return;
-    }
-    navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then(function (stream) {
-        mediaRecorder = new MediaRecorder(stream);
-        audioChunks = [];
-        mediaRecorder.ondataavailable = function (e) {
-          if (e.data.size > 0) {
-            audioChunks.push(e.data);
-          }
-        };
-        mediaRecorder.onstop = async function () {
-          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
-          audioChunks = [];
-          try {
-            const base64 = await blobToBase64(blob);
-            const text = await transcribeAudio(base64, mediaRecorder.mimeType);
-            if (text?.trim()) {
-              const ans = document.getElementById('assignment-student-answer');
-              if (ans) {
-                const ansInput = /** @type {HTMLInputElement} */ (ans);
-                ansInput.value += (ansInput.value ? ' ' : '') + text.trim();
-              }
-              const aiQ = document.getElementById('ai-tutor-query');
-              if (
-                aiQ &&
-                document.getElementById('student-sub-ai-tutor') &&
-                !document.getElementById('student-sub-ai-tutor').classList.contains('hidden')
-              ) {
-                /** @type {HTMLInputElement} */ (aiQ).value = text.trim();
-              }
-              speak(__('micCaptureOk'));
-            }
-          } catch (e) {
-            speak(__('micError'));
-          }
-          stopAudioTracks();
-        };
-        mediaRecorder.start();
-        isRecording = true;
-        if (micBtn) {
-          micBtn.classList.add('bg-red-600', 'animate-pulse');
-        }
-        speak(__('micStart'));
-      })
-      .catch(function () {
-        speak(__('micPermission'));
-      });
+    startRecording(micBtn);
   }
 }

@@ -5,23 +5,28 @@ import { stopSpeechRecognition } from './speech-recognition.js';
 import { voiceExamActive, setVoiceExamActive, setVoiceExamListening } from './voice-exam-state.js';
 import { readCurrentQuizAloud } from './voice-exam-listening.js';
 
+/** Switch the exam off and put the button back to its idle look. */
+function deactivateVoiceExam(toggleBtn, statusEl) {
+  setVoiceExamActive(false);
+  setVoiceExamListening(false);
+  stopSpeechRecognition();
+  if (toggleBtn) {
+    toggleBtn.textContent = __('voiceExamActivate');
+    toggleBtn.classList.remove('bg-red-600', 'animate-pulse');
+    toggleBtn.classList.add('bg-yellow-500');
+  }
+  if (statusEl) {
+    statusEl.textContent = __('voiceExamModeInactive');
+  }
+  speak(__('voiceExamModeInactive'));
+}
+
 export function toggleVoiceExamMode() {
   const toggleBtn = document.getElementById('btn-voice-exam-toggle');
   const statusEl = document.getElementById('voice-exam-status');
 
   if (voiceExamActive) {
-    setVoiceExamActive(false);
-    setVoiceExamListening(false);
-    stopSpeechRecognition();
-    if (toggleBtn) {
-      toggleBtn.textContent = __('voiceExamActivate');
-      toggleBtn.classList.remove('bg-red-600', 'animate-pulse');
-      toggleBtn.classList.add('bg-yellow-500');
-    }
-    if (statusEl) {
-      statusEl.textContent = __('voiceExamModeInactive');
-    }
-    speak(__('voiceExamModeInactive'));
+    deactivateVoiceExam(toggleBtn, statusEl);
     return;
   }
 
@@ -36,6 +41,11 @@ export function toggleVoiceExamMode() {
     return;
   }
 
+  activateVoiceExam(toggleBtn, statusEl);
+}
+
+/** Switch the exam on: mark the button, announce it, and start reading. */
+function activateVoiceExam(toggleBtn, statusEl) {
   setVoiceExamActive(true);
   if (toggleBtn) {
     toggleBtn.textContent = __('voiceExamDeactivate');
@@ -46,7 +56,6 @@ export function toggleVoiceExamMode() {
     statusEl.textContent = __('voiceExamModeActive');
   }
   speak(__('voiceExamModeActive'));
-
   setTimeout(function () {
     readCurrentQuizAloud();
   }, 1000);

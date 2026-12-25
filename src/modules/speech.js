@@ -87,6 +87,38 @@ export function toggleAudioCoPilot() {
   }
 }
 
+/** The text to speak for an element: its label, its text, or its placeholder. */
+function spokenLabel(el) {
+  return (
+    el.getAttribute('aria-label') ||
+    /** @type {HTMLElement} */ (el).innerText ||
+    /** @type {HTMLInputElement} */ (el).placeholder ||
+    ''
+  );
+}
+
+function isStudentView() {
+  const view = document.getElementById('view-student');
+  return !!view && !view.classList.contains('hidden');
+}
+
+/** Say the element's label on this event, when `shouldSpeak` allows it. */
+function attachVoice(el, event, signal, shouldSpeak) {
+  el.addEventListener(
+    event,
+    () => {
+      if (!shouldSpeak()) {
+        return;
+      }
+      const t = spokenLabel(el);
+      if (t) {
+        speak(t);
+      }
+    },
+    { signal },
+  );
+}
+
 /** Attach focus/hover speech to all interactive elements */
 export function setupAccessibleVoices() {
   if (accessibleVoicesController) {
@@ -97,39 +129,8 @@ export function setupAccessibleVoices() {
   document
     .querySelectorAll('button, a, input, textarea, select, [role="button"], [role="tab"]')
     .forEach((el) => {
-      el.addEventListener(
-        'focus',
-        () => {
-          const t =
-            el.getAttribute('aria-label') ||
-            /** @type {HTMLElement} */ (el).innerText ||
-            /** @type {HTMLInputElement} */ (el).placeholder ||
-            '';
-          if (t) {
-            speak(t);
-          }
-        },
-        { signal },
-      );
-      el.addEventListener(
-        'mouseenter',
-        () => {
-          const isStudent =
-            document.getElementById('view-student') &&
-            !document.getElementById('view-student').classList.contains('hidden');
-          if (isStudent) {
-            const t =
-              el.getAttribute('aria-label') ||
-              /** @type {HTMLElement} */ (el).innerText ||
-              /** @type {HTMLInputElement} */ (el).placeholder ||
-              '';
-            if (t) {
-              speak(t);
-            }
-          }
-        },
-        { signal },
-      );
+      attachVoice(el, 'focus', signal, () => true);
+      attachVoice(el, 'mouseenter', signal, isStudentView);
     });
 }
 

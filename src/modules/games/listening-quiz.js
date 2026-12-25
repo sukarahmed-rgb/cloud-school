@@ -1,9 +1,14 @@
 // @ts-check
-import { __, getPrompt, getCurrentLang } from '../i18n.js';
+import { __ } from '../i18n.js';
 import { speak } from '../speech.js';
 import { playSuccess3D, playFail3D } from '../spatial-audio.js';
-import { callGeminiAPI } from '../ai-utils.js';
 import { state, getAgeLevelDifficulty, clearGameTimer, endGame } from './game-state.js';
+import { callGeminiAPI } from '../ai-utils.js';
+import { aiSystemPrompt, parseRoundJson, showAiError } from './ai-round.js';
+import { clearStoryOptions, renderOptionButtons } from './option-list.js';
+
+const SYSTEM_PROMPT_AR = 'أنت معلم تربوي محترف متخصص في إنشاء اختبارات الفهم السمعي للطلاب المكفوفين. أخرج JSON نظيف فقط.';
+const SYSTEM_PROMPT_EN = 'You are a professional educational teacher specializing in creating listening comprehension tests for blind students. Output clean JSON only.';
 
 function getListeningLevelText() {
   const d = getAgeLevelDifficulty();
@@ -19,37 +24,34 @@ function getListeningLevelText() {
   return 'للمرحلة الجامعية. استخدم نص أكاديمي متقدم في العلوم أو الفلسفة أو التكنولوجيا.';
 }
 
+function listeningPrompt() {
+  return `أنشئ فقرة تعليمية قصيرة (3-5 أسطر) مناسبة ${getListeningLevelText()} ثم أنشئ 3 أسئلة اختيار من متعدد عن الفقرة، لكل سؤال 3 خيارات وخيار واحد صحيح. أخرج النتيجة بصيغة JSON فقط بدون markdown: { "passage": "نص الفقرة", "questions": [{ "q": "السؤال", "options": ["خيار1", "خيار2", "خيار3"], "correct": 0 }] }`;
+}
+
 async function startListeningRound() {
-  const storyOptions = document.getElementById('game-story-options');
-  storyOptions.innerHTML = '';
+  clearStoryOptions();
   document.getElementById('game-question').textContent = __('gameListeningLoading');
   speak(__('gameListeningLoading'));
 
-  const levelText = getListeningLevelText();
-  const prompt = `أنشئ فقرة تعليمية قصيرة (3-5 أسطر) مناسبة ${levelText} ثم أنشئ 3 أسئلة اختيار من متعدد عن الفقرة، لكل سؤال 3 خيارات وخيار واحد صحيح. أخرج النتيجة بصيغة JSON فقط بدون markdown: { "passage": "نص الفقرة", "questions": [{ "q": "السؤال", "options": ["خيار1", "خيار2", "خيار3"], "correct": 0 }] }`;
-
   try {
-    const systemPrompt = getPrompt(
-      getCurrentLang(),
-      'أنت معلم تربوي محترف متخصص في إنشاء اختبارات الفهم السمعي للطلاب المكفوفين. أخرج JSON نظيف فقط.',
-      'You are a professional educational teacher specializing in creating listening comprehension tests for blind students. Output clean JSON only.',
+    const jsonText = await callGeminiAPI(
+      listeningPrompt(),
+      aiSystemPrompt(SYSTEM_PROMPT_AR, SYSTEM_PROMPT_EN),
     );
-    const jsonText = await callGeminiAPI(prompt, systemPrompt);
-    const parsed = JSON.parse(jsonText.replace(/```json|```/g, '').trim());
-
-    document.getElementById('game-question').textContent = parsed.passage;
-    speak(`${__('gameListeningPassage')}: ${parsed.passage}`);
-    state.currentAIGameData = { questions: parsed.questions, currentQ: 0 };
-
-    setTimeout(function () {
-      speak(__('gameListeningNowQuestions'));
-      setTimeout(showListeningQuestion, 1500);
-    }, 3000);
+    showListeningPassage(parseRoundJson(jsonText));
   } catch (e) {
-    console.error('Listening quiz error:', e);
-    document.getElementById('game-question').textContent = __('gameAIError');
-    speak(__('gameAIError'));
+    showAiError('Listening quiz', e);
   }
+}
+
+function showListeningPassage(parsed) {
+  document.getElementById('game-question').textContent = parsed.passage;
+  speak(`${__('gameListeningPassage')}: ${parsed.passage}`);
+  state.currentAIGameData = { questions: parsed.questions, currentQ: 0 };
+  setTimeout(function () {
+    speak(__('gameListeningNowQuestions'));
+    setTimeout(showListeningQuestion, 1500);
+  }, 3000);
 }
 
 function showListeningQuestion() {
@@ -64,20 +66,7 @@ function showListeningQuestion() {
   const qData = state.currentAIGameData.questions[state.currentAIGameData.currentQ];
   document.getElementById('game-question').textContent = qData.q;
   speak(qData.q);
-
-  const storyOptions = document.getElementById('game-story-options');
-  storyOptions.innerHTML = '';
-  qData.options.forEach(function (opt, idx) {
-    const btn = document.createElement('button');
-    btn.className =
-      'p-5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xl rounded-xl transition duration-150 text-right w-full large-touch-target border-2 border-current focus-ring btn-interactive';
-    btn.textContent = `${idx + 1}) ${opt}`;
-    btn.setAttribute('aria-label', __('storyOptionLabel', idx + 1, opt));
-    btn.addEventListener('click', function () {
-      answerListeningQuestion(idx);
-    });
-    storyOptions.appendChild(btn);
-  });
+  renderOptionButtons(qData.options, 'indigo', answerListeningQuestion);
 }
 
 function answerListeningQuestion(selectedIdx) {

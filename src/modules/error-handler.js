@@ -19,6 +19,51 @@ function notifyListeners(level, context, error) {
   listeners.forEach((fn) => fn(level, context, error));
 }
 
+/** The words in the error that pick which message the user hears. */
+const USER_MESSAGES = {
+  'api key': 'errorApiKey',
+  network: 'errorNetwork',
+  fetch: 'errorFetch',
+  timeout: 'errorTimeout',
+  permission: 'errorPermission',
+  audio: 'errorAudio',
+  firebase: 'errorFirebase',
+};
+
+/** Choose the user-facing message for this error. */
+function pickUserMessage(message) {
+  const lowerMsg = message.toLowerCase();
+  for (const [key, label] of Object.entries(USER_MESSAGES)) {
+    if (lowerMsg.includes(key)) {
+      return __(label);
+    }
+  }
+  return __('errorDefault');
+}
+
+/** Send the exception to Firebase analytics when it is loaded. */
+function logToAnalytics(context, message, level) {
+  if (typeof window.firebase === 'undefined' || typeof window.firebase.analytics !== 'function') {
+    return;
+  }
+  try {
+    window.firebase.analytics().logEvent('exception', {
+      description: `[${context}] ${message}`,
+      fatal: level === ERROR_LEVELS.FATAL,
+    });
+  } catch (e) {
+    /* analytics is optional */
+  }
+}
+
+/** Send the exception to Sentry when it is loaded. */
+function reportToSentry(level, message, context) {
+  if (typeof window.Sentry === 'undefined') {
+    return;
+  }
+  window.Sentry.captureException(new Error(`[${level}] ${message}`), { extra: { context } });
+}
+
 function handleError(context, error) {
   const message = error?.message || String(error);
   const level = error?.fatal ? ERROR_LEVELS.FATAL : ERROR_LEVELS.ERROR;
@@ -31,39 +76,12 @@ function handleError(context, error) {
   }
   errorLog.push({ level, context, message, timestamp: Date.now() });
 
-  if (typeof window.firebase !== 'undefined' && typeof window.firebase.analytics === 'function') {
-    try {
-      window.firebase.analytics().logEvent('exception', {
-        description: `[${context}] ${message}`,
-        fatal: level === ERROR_LEVELS.FATAL,
-      });
-    } catch (e) {}
-  }
+  logToAnalytics(context, message, level);
 
-  const userMessages = {
-    'api key': __('errorApiKey'),
-    network: __('errorNetwork'),
-    fetch: __('errorFetch'),
-    timeout: __('errorTimeout'),
-    permission: __('errorPermission'),
-    audio: __('errorAudio'),
-    firebase: __('errorFirebase'),
-  };
-
-  let userMessage = __('errorDefault');
-  const lowerMsg = message.toLowerCase();
-  for (const [key, msg] of Object.entries(userMessages)) {
-    if (lowerMsg.includes(key)) {
-      userMessage = msg;
-      break;
-    }
-  }
-
+  const userMessage = pickUserMessage(message);
   showToast(userMessage);
 
-  if (typeof window.Sentry !== 'undefined') {
-    window.Sentry.captureException(new Error(`[${level}] ${message}`), { extra: { context } });
-  }
+  reportToSentry(level, message, context);
 
   if (level === ERROR_LEVELS.FATAL) {
     speakToUser(__('criticalError', userMessage));

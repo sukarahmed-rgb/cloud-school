@@ -44,6 +44,23 @@ export function safeInit(fn, name) {
   }
 }
 
+/** Focus the first control of the auth gate, but only while it shows. */
+function focusAuthGate() {
+  const authGate = document.getElementById('auth-gate');
+  // Only move focus into the auth form while it is actually showing.
+  // After login (or once the user has moved on), focusing a hidden
+  // gate would yank a screen-reader user's focus out from under them.
+  if (!authGate || authGate.classList.contains('hidden')) {
+    return;
+  }
+  const firstInput = /** @type {HTMLElement|null} */ (
+    authGate.querySelector('input, button, [tabindex]:not([tabindex="-1"])')
+  );
+  if (firstInput) {
+    firstInput.focus();
+  }
+}
+
 /** @returns {void} */
 export function dismissSplashScreen() {
   const splash = document.getElementById('splash-screen');
@@ -56,18 +73,7 @@ export function dismissSplashScreen() {
     splash.style.pointerEvents = 'none';
     setTimeout(function () {
       splash.style.display = 'none';
-      const authGate = document.getElementById('auth-gate');
-      // Only move focus into the auth form while it is actually showing.
-      // After login (or once the user has moved on), focusing a hidden
-      // gate would yank a screen-reader user's focus out from under them.
-      if (authGate && !authGate.classList.contains('hidden')) {
-        const firstInput = /** @type {HTMLElement|null} */ (
-          authGate.querySelector('input, button, [tabindex]:not([tabindex="-1"])')
-        );
-        if (firstInput) {
-          firstInput.focus();
-        }
-      }
+      focusAuthGate();
     }, 700);
     document.removeEventListener('keydown', handler);
     splash.removeEventListener('click', handler);

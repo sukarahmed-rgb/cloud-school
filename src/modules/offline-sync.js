@@ -1,34 +1,22 @@
 // @ts-check
+// Queueing a save while offline, and flushing the queue when the server is back.
 import { removeAnswerDraft } from './journey-state.js';
 import { saveLocalData } from './local-data.js';
 import { getAccountStorageKey, localData } from './app-state.js';
 import { serverSave } from './server-backend.js';
+import { getDB, getPendingSaves, clearPendingSave, STORE_NAME } from './offline-db.js';
 
-const DB_NAME = 'cloud_school_offline';
-const DB_VERSION = 1;
-const STORE_NAME = 'pending_saves';
+export { getPendingSaves, clearPendingSave };
 
-let dbInstance = null;
-
-function getDB() {
-  if (dbInstance) {
-    return Promise.resolve(dbInstance);
+/** Ask the service worker to flush the queue when the device is online. */
+function registerBackgroundSync() {
+  if (!('serviceWorker' in navigator) || !('SyncManager' in window)) {
+    return;
   }
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = (e) => {
-      const db = /** @type {IDBRequest} */ (e.target).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-      }
-    };
-    request.onsuccess = (e) => {
-      dbInstance = /** @type {IDBRequest} */ (e.target).result;
-      resolve(dbInstance);
-    };
-    request.onerror = (e) => {
-      reject(/** @type {IDBRequest} */ (e.target).error);
-    };
+  navigator.serviceWorker.ready.then((/** @type {any} */ reg) => {
+    reg.sync.register('sync-offline-data').catch((err) => {
+      console.warn('[Offline Sync] Sync registration failed:', err);
+    });
   });
 }
 
@@ -46,50 +34,13 @@ export async function queueOfflineSave(collection, data) {
       const request = store.add({ collection, data, owner, timestamp: Date.now() });
       request.onsuccess = () => {
         console.log(`[Offline Sync] Queued offline save for ${collection}`);
-        // Request background sync if service worker is active
-        if ('serviceWorker' in navigator && 'SyncManager' in window) {
-          navigator.serviceWorker.ready.then((/** @type {any} */ reg) => {
-            reg.sync.register('sync-offline-data').catch((err) => {
-              console.warn('[Offline Sync] Sync registration failed:', err);
-            });
-          });
-        }
+        registerBackgroundSync();
         resolve(true);
       };
       request.onerror = (e) => reject(e.target.error);
     });
   } catch (err) {
     console.error('[Offline Sync] IndexedDB failed:', err);
-    return false;
-  }
-}
-
-export async function getPendingSaves() {
-  try {
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const request = store.getAll();
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = (e) => reject(e.target.error);
-    });
-  } catch (err) {
-    return [];
-  }
-}
-
-export async function clearPendingSave(id) {
-  try {
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      const request = store.delete(id);
-      request.onsuccess = () => resolve(true);
-      request.onerror = (e) => reject(e.target.error);
-    });
-  } catch (err) {
     return false;
   }
 }

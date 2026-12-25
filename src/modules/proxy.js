@@ -75,6 +75,34 @@ export function updateProxyStatus() {
   });
 }
 
+/** Show the key field, filled with the stored key. */
+function openKeyEditor(container, toggleBtn, input) {
+  const stored = localStorage.getItem('gemini_api_key');
+  input.value = stored ? _deobfuscate(stored) : '';
+  container.classList.remove('hidden');
+  toggleBtn.setAttribute('aria-expanded', 'true');
+  input.focus();
+  speak(__('geminiKeyPrompt'));
+}
+
+function closeKeyEditor(container, toggleBtn) {
+  container.classList.add('hidden');
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.focus();
+}
+
+/** Store the key, or clear it when the field is empty. */
+function saveKeyValue(input) {
+  const val = input.value.trim();
+  if (val) {
+    localStorage.setItem('gemini_api_key', _obfuscate(val));
+    speak(__('geminiKeySaved'));
+  } else {
+    localStorage.removeItem('gemini_api_key');
+    speak(__('geminiKeyCleared'));
+  }
+}
+
 /** Wire the Gemini API key toolbar controls */
 export function setupGeminiKeyControls() {
   const toggleBtn = document.getElementById('btn-gemini-key-toggle');
@@ -84,36 +112,17 @@ export function setupGeminiKeyControls() {
   if (!toggleBtn || !container || !input || !saveBtn) {
     return;
   }
-  const close = () => {
-    container.classList.add('hidden');
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.focus();
-  };
-  const open = () => {
-    const stored = localStorage.getItem('gemini_api_key');
-    input.value = stored ? _deobfuscate(stored) : '';
-    container.classList.remove('hidden');
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    input.focus();
-    speak(__('geminiKeyPrompt'));
-  };
+  const close = () => closeKeyEditor(container, toggleBtn);
   toggleBtn.setAttribute('aria-expanded', 'false');
   toggleBtn.addEventListener('click', () => {
     if (container.classList.contains('hidden')) {
-      open();
+      openKeyEditor(container, toggleBtn, input);
     } else {
       close();
     }
   });
   saveBtn.addEventListener('click', () => {
-    const val = input.value.trim();
-    if (val) {
-      localStorage.setItem('gemini_api_key', _obfuscate(val));
-      speak(__('geminiKeySaved'));
-    } else {
-      localStorage.removeItem('gemini_api_key');
-      speak(__('geminiKeyCleared'));
-    }
+    saveKeyValue(input);
     close();
   });
   input.addEventListener('keydown', (e) => {

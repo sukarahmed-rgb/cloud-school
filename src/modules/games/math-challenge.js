@@ -68,19 +68,7 @@ function checkMathAnswer() {
   }
 }
 
-export function initMathChallenge() {
-  state.activeGameType = 'math-challenge';
-  state.currentGameScore = 0;
-  state.gameTimeLeft = 60;
-
-  document.getElementById('active-game-panel').classList.remove('hidden');
-  document.getElementById('game-score').textContent = '0';
-  document.getElementById('game-timer').textContent = '60';
-  document.getElementById('game-title').textContent = __('gameMathChallenge');
-  document.getElementById('game-timer-wrapper').classList.remove('hidden');
-  document.getElementById('game-binary-options').classList.add('hidden');
-  document.getElementById('game-story-options').classList.add('hidden');
-
+function buildMathInputArea() {
   let inputArea = document.getElementById('game-input-area');
   if (!inputArea) {
     inputArea = document.createElement('div');
@@ -101,7 +89,9 @@ export function initMathChallenge() {
       checkMathAnswer();
     }
   });
+}
 
+function startMathTimer() {
   clearGameTimer();
   state.gameTimerInterval = setInterval(function () {
     state.gameTimeLeft -= 1;
@@ -113,6 +103,23 @@ export function initMathChallenge() {
       endGame();
     }
   }, 1000);
+}
+
+export function initMathChallenge() {
+  state.activeGameType = 'math-challenge';
+  state.currentGameScore = 0;
+  state.gameTimeLeft = 60;
+
+  document.getElementById('active-game-panel').classList.remove('hidden');
+  document.getElementById('game-score').textContent = '0';
+  document.getElementById('game-timer').textContent = '60';
+  document.getElementById('game-title').textContent = __('gameMathChallenge');
+  document.getElementById('game-timer-wrapper').classList.remove('hidden');
+  document.getElementById('game-binary-options').classList.add('hidden');
+  document.getElementById('game-story-options').classList.add('hidden');
+
+  buildMathInputArea();
+  startMathTimer();
 
   startMathRound();
   speak(__('gameMathStart'));

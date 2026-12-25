@@ -12,29 +12,25 @@ export function saveLocalData() {
   }
 }
 
+const STORED_COLLECTIONS = [
+  'books',
+  'assignments',
+  'submissions',
+  'students',
+  'notifications',
+  'gameProgress',
+];
+
 export function loadLocalData() {
   try {
     const key = getAccountStorageKey();
     const saved = key && localStorage.getItem(key);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed.books) {
-        localData.books = parsed.books;
-      }
-      if (parsed.assignments) {
-        localData.assignments = parsed.assignments;
-      }
-      if (parsed.submissions) {
-        localData.submissions = parsed.submissions;
-      }
-      if (parsed.students) {
-        localData.students = parsed.students;
-      }
-      if (parsed.notifications) {
-        localData.notifications = parsed.notifications;
-      }
-      if (parsed.gameProgress) {
-        localData.gameProgress = parsed.gameProgress;
+      for (const name of STORED_COLLECTIONS) {
+        if (parsed[name]) {
+          localData[name] = parsed[name];
+        }
       }
     }
     if (!localData.notifications) {
