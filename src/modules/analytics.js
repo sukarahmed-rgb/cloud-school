@@ -42,11 +42,18 @@ function averageScore(list, field) {
   return Math.round(list.reduce((sum, item) => sum + (item[field] || 0), 0) / list.length);
 }
 
+/** One student's raw records out of the local dataset. */
+function studentRecords(studentName, localData) {
+  return {
+    submissions: (localData.submissions || []).filter((s) => s.studentName === studentName),
+    gameProgress: localData.gameProgress || [],
+    books: localData.books || [],
+  };
+}
+
 export function getStudentStats(studentName, localData) {
-  const submissions = (localData.submissions || []).filter((s) => s.studentName === studentName);
-  const gameProgress = localData.gameProgress || [];
+  const { submissions, gameProgress, books } = studentRecords(studentName, localData);
   const myGames = gameProgress;
-  const books = localData.books || [];
 
   const quizCount = submissions.length;
   const graded = submissions.filter(hasConfirmedGrade);

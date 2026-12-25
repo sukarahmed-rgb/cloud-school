@@ -71,26 +71,33 @@ export async function syncOfflineData(serverSaveFn) {
   if (pending.length === 0) {
     return;
   }
-
   console.log(`[Offline Sync] Processing ${pending.length} pending offline saves...`);
   for (const item of pending) {
     if (getAccountStorageKey() !== owner) {
       break;
     }
-    try {
-      if (typeof serverSaveFn !== 'function') {
-        return;
-      }
-      await syncOneSave(item, owner, serverSaveFn);
-      await clearPendingSave(item.id);
-      console.log(
-        `[Offline Sync] Successfully synced offline save ID: ${item.id} for ${item.collection}`,
-      );
-    } catch (err) {
-      console.warn(`[Offline Sync] Failed to sync offline item ${item.id}:`, err.message);
-      // Stop syncing rest if server is still down
+    if (!(await syncPendingItem(item, owner, serverSaveFn))) {
       break;
     }
+  }
+}
+
+/** Sync one pending save. Returns false when the run should stop. */
+async function syncPendingItem(item, owner, serverSaveFn) {
+  try {
+    if (typeof serverSaveFn !== 'function') {
+      return false;
+    }
+    await syncOneSave(item, owner, serverSaveFn);
+    await clearPendingSave(item.id);
+    console.log(
+      `[Offline Sync] Successfully synced offline save ID: ${item.id} for ${item.collection}`,
+    );
+    return true;
+  } catch (err) {
+    console.warn(`[Offline Sync] Failed to sync offline item ${item.id}:`, err.message);
+    // Stop syncing rest if server is still down
+    return false;
   }
 }
 

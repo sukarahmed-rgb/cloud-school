@@ -99,37 +99,47 @@ function handleCtrlKey(e, key, shift) {
 }
 
 export function setupKeyboardShortcuts() {
-  document.addEventListener('keydown', function (e) {
-    const tag = document.activeElement?.tagName || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-      return;
-    }
-    const helpOverlay = document.getElementById('shortcuts-help-overlay');
-    const key = e.key;
+  document.addEventListener('keydown', handleShortcutKey);
+}
 
-    if (key === 'h' || key === 'H' || key === 'F1') {
-      e.preventDefault();
-      showKeyboardHelp();
-      return;
-    }
-    if (key === 'Escape') {
-      if (helpOverlay) {
-        helpOverlay.remove();
-        return;
-      }
-      closeStudentSection();
-      return;
-    }
-    if (document.getElementById('view-student')?.classList.contains('hidden')) {
-      return;
-    }
-    if (helpOverlay) {
-      return;
-    }
-    if (e.ctrlKey) {
-      handleCtrlKey(e, key, e.shiftKey);
-    } else {
-      handlePlainKey(e, key);
-    }
-  });
+/** Help and Escape work everywhere. Returns true when the key was handled. */
+function handleGlobalKey(e, key, helpOverlay) {
+  if (key === 'h' || key === 'H' || key === 'F1') {
+    e.preventDefault();
+    showKeyboardHelp();
+    return true;
+  }
+  if (key !== 'Escape') {
+    return false;
+  }
+  if (helpOverlay) {
+    helpOverlay.remove();
+    return true;
+  }
+  closeStudentSection();
+  return true;
+}
+
+/** One keydown handler: help, Escape, then the student-only shortcuts. */
+function handleShortcutKey(e) {
+  const tag = document.activeElement?.tagName || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return;
+  }
+  const helpOverlay = document.getElementById('shortcuts-help-overlay');
+  const key = e.key;
+  if (handleGlobalKey(e, key, helpOverlay)) {
+    return;
+  }
+  if (document.getElementById('view-student')?.classList.contains('hidden')) {
+    return;
+  }
+  if (helpOverlay) {
+    return;
+  }
+  if (e.ctrlKey) {
+    handleCtrlKey(e, key, e.shiftKey);
+  } else {
+    handlePlainKey(e, key);
+  }
 }

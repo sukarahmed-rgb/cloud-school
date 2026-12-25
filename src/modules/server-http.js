@@ -2,7 +2,8 @@
 // The HTTP calls to the backend, and the one flag that says it is reachable.
 import { getAccountStorageKey } from './app-state.js';
 
-const SERVER_BASE = (typeof __server_base !== 'undefined' && __server_base) || '';
+/** Where the backend lives; empty means same origin. */
+export const SERVER_BASE = (typeof __server_base !== 'undefined' && __server_base) || '';
 /** @type {boolean} */
 export let serverAvailable = false;
 

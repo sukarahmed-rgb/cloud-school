@@ -6,21 +6,9 @@ import { callGeminiAPI } from './ai-utils.js';
 import { listenForSpeech, waitForSpeechEnd } from './speech-recognition.js';
 import { session, DIALOGIC_SYSTEM_PROMPT } from './dialogic-state.js';
 import { updateDialogicStatus, addDialogicEntry } from './dialogic-ui.js';
+import { parseDialogicResponse, answerPrompt, fallbackQuestion } from './dialogic-prompts.js';
 
-export function parseDialogicResponse(text) {
-  try {
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
-    }
-  } catch (e) {}
-  return {
-    assessment: 'جيد',
-    explanation: '',
-    question: text,
-    type: 'open',
-  };
-}
+export { parseDialogicResponse };
 
 /** Listen for the student's answer, with one retry when it was silent. */
 function listenForAnswer() {
@@ -62,18 +50,6 @@ export async function askDialogicQuestion(parsed) {
   listenForAnswer();
 }
 
-/** The prompt that asks for the next question, with the dialogue so far. */
-function answerPrompt() {
-  const historyText = session.history
-    .map((h) => (h.role === 'ai' ? `المدرس: ${h.content}` : `الطالب: ${h.content}`))
-    .join('\n');
-  return `الموضوع: "${session.subject}"
-تاريخ الحوار:
-${historyText}
-
-الآن، قيّم آخر إجابة للطالب واطرح السؤال التالي حسب مستواه.`;
-}
-
 export async function processStudentAnswer(answer) {
   if (!session.running) {
     return;
@@ -98,12 +74,7 @@ export async function processStudentAnswer(answer) {
     await askDialogicQuestion(parsed);
   } catch (e) {
     speak(__('dialogicConnectionError'));
-    await askDialogicQuestion({
-      assessment: 'جيد',
-      explanation: __('dialogicNextQuestion'),
-      question: `أخبرني المزيد عن ${session.subject}. ماذا تعلمت عنه؟`,
-      type: 'open',
-    });
+    await askDialogicQuestion(fallbackQuestion());
   }
 }
 

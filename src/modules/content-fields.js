@@ -55,21 +55,8 @@ function addStatusSelect(group) {
   }
 }
 
-export function buildContentFields() {
-  for (const id of ['teacher-book-title', 'teacher-quiz-title']) {
-    const form = document.getElementById(id)?.closest('form');
-    if (!form || form.querySelector('[data-content-fields]')) {
-      continue;
-    }
-    const group = el('fieldset', '', null);
-    group.dataset.contentFields = 'true';
-    group.className = 'p-3 my-3 border rounded';
-    el('legend', 'تنظيم المحتوى', group);
-    addCurriculumInputs(group);
-    if (id === 'teacher-quiz-title') {
-      addLessonSelect(group);
-    }
-    addStatusSelect(group);
+/** The preview button: shows the teacher what will be saved. */
+function addPreviewButton(group, form, id) {
     const preview = el('div', '', group);
     preview.setAttribute('role', 'status');
     btn('معاينة قبل الحفظ', group, () => {
@@ -86,6 +73,24 @@ export function buildContentFields() {
       ).value;
       preview.textContent = `معاينة خاصة بالمدرس: ${contentPath(data)}. ${/** @type {HTMLInputElement} */ (document.getElementById(id)).value}. ${content}. الحالة: ${data.publicationStatus === 'draft' ? 'مسودة' : 'للنشر'}`;
     });
+}
+
+export function buildContentFields() {
+  for (const id of ['teacher-book-title', 'teacher-quiz-title']) {
+    const form = document.getElementById(id)?.closest('form');
+    if (!form || form.querySelector('[data-content-fields]')) {
+      continue;
+    }
+    const group = el('fieldset', '', null);
+    group.dataset.contentFields = 'true';
+    group.className = 'p-3 my-3 border rounded';
+    el('legend', 'تنظيم المحتوى', group);
+    addCurriculumInputs(group);
+    if (id === 'teacher-quiz-title') {
+      addLessonSelect(group);
+    }
+    addStatusSelect(group);
+    addPreviewButton(group, form, id);
     form.prepend(group);
   }
 }

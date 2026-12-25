@@ -77,6 +77,19 @@ function restoreEssayDraft(draft, quizId) {
 /**
  * @param {string} quizId
  */
+/** Open the active-quiz panel and put the right question type in it. */
+function presentQuiz(quiz, draft, quizId) {
+  document.getElementById('active-quiz-panel').classList.remove('hidden');
+  document.getElementById('active-quiz-title').textContent = quiz.title;
+  if (quiz.type === 'mcq') {
+    showMcqQuestion(quiz);
+    restoreMcqDraft(draft);
+  } else {
+    showEssayQuestion(quiz);
+    restoreEssayDraft(draft, quizId);
+  }
+}
+
 export function startQuiz(quizId) {
   setSelectedQuizId(quizId);
   setQuizOwner(getAccountStorageKey());
@@ -88,19 +101,7 @@ export function startQuiz(quizId) {
   }
   const draft = readJourney().drafts[quizId];
 
-  document.getElementById('active-quiz-panel').classList.remove('hidden');
-  document.getElementById('active-quiz-title').textContent = quiz.title;
-
-  if (quiz.type === 'mcq') {
-    showMcqQuestion(quiz);
-  } else {
-    showEssayQuestion(quiz);
-  }
-  if (quiz.type === 'mcq') {
-    restoreMcqDraft(draft);
-  } else {
-    restoreEssayDraft(draft, quizId);
-  }
+  presentQuiz(quiz, draft, quizId);
   showDraftStatus(draft);
   startQuizTimer();
   document.getElementById('active-quiz-panel').scrollIntoView({ behavior: 'smooth' });

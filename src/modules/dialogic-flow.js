@@ -11,6 +11,14 @@ import {
 } from './dialogic-ui.js';
 import { runDialogicLoop, processStudentAnswer } from './dialogic-turn.js';
 
+/** Show the conversation and swap the start button for the stop button. */
+function openDialogicPanel() {
+  document.getElementById('btn-dialogic-start').classList.add('hidden');
+  document.getElementById('btn-dialogic-stop').classList.remove('hidden');
+  document.getElementById('dialogic-conversation').classList.remove('hidden');
+  clearDialogicTranscript();
+}
+
 export async function startDialogicClassroom() {
   if (session.running) {
     return;
@@ -18,10 +26,7 @@ export async function startDialogicClassroom() {
   session.running = true;
   session.history = [];
 
-  document.getElementById('btn-dialogic-start').classList.add('hidden');
-  document.getElementById('btn-dialogic-stop').classList.remove('hidden');
-  document.getElementById('dialogic-conversation').classList.remove('hidden');
-  clearDialogicTranscript();
+  openDialogicPanel();
 
   updateDialogicStatus(__('dialogicStarting'));
   speak(__('dialogicWelcome'));

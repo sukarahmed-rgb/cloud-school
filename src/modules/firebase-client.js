@@ -18,6 +18,21 @@ if (typeof rawConfig === 'string') {
   }
 }
 
+/** Keep the signed-in user id in step with Firebase. */
+async function onAuthStateChanged(user) {
+  if (!user) {
+    userId = null;
+    isAuthReady = false;
+    return;
+  }
+  userId = user.uid;
+  isAuthReady = true;
+  const el = document.getElementById('user-id-display');
+  if (el) {
+    el.textContent = `${user.email || userId.substring(0, 8)}`;
+  }
+}
+
 export async function initFirebase() {
   if (typeof window.firebase === 'undefined') {
     console.warn('Firebase SDK not loaded');
@@ -35,19 +50,7 @@ export async function initFirebase() {
     // Analytics is disabled by default for a student-facing app.
     // Enable only after a separate privacy/consent review.
 
-    window.firebase.auth().onAuthStateChanged(async (user) => {
-      if (user) {
-        userId = user.uid;
-        isAuthReady = true;
-        const el = document.getElementById('user-id-display');
-        if (el) {
-          el.textContent = `${user.email || userId.substring(0, 8)}`;
-        }
-      } else {
-        userId = null;
-        isAuthReady = false;
-      }
-    });
+    window.firebase.auth().onAuthStateChanged(onAuthStateChanged);
   } catch (e) {
     console.warn('Firebase init error:', e.message);
   }
