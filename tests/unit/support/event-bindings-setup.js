@@ -3,10 +3,9 @@
 import { bindAllEvents } from '../../../src/modules/event-bindings.js';
 import { DOM_HTML } from './event-bindings-fixture.js';
 
-/** Put the fixture page and its globals in place, then bind the events. */
-export function setupEventBindings() {
+/** The browser APIs the module touches, stubbed for jsdom. */
+function installBrowserMocks() {
   Element.prototype.scrollIntoView = jest.fn();
-  // Mock indexedDB for offline-sync
   global.indexedDB = {
     open: jest.fn(() => {
       const req = { onsuccess: null, onerror: null, onupgradeneeded: null };
@@ -14,11 +13,11 @@ export function setupEventBindings() {
       return req;
     }),
   };
-  // Mock fetch for proxy health check
   global.fetch = jest.fn(() => Promise.resolve({ json: () => Promise.resolve({ status: 'ok' }) }));
+}
 
-  document.body.innerHTML = DOM_HTML;
-
+/** The window helpers the module calls into. */
+function installGlobals() {
   window.__ = (key) => {
     const msgs = {
       registerFormOpen: 'نموذج التسجيل',
@@ -50,8 +49,14 @@ export function setupEventBindings() {
   window.syncDataFromServer = jest.fn();
   window.controlAudiobook = jest.fn();
   window.toggleAudioRecording = jest.fn();
-  window.escapeHtml = (s) => String(s);
   localStorage.setItem('cloudSchoolProxyUrl', 'http://localhost:3001');
+}
+
+/** Put the fixture page and its globals in place, then bind the events. */
+export function setupEventBindings() {
+  installBrowserMocks();
+  document.body.innerHTML = DOM_HTML;
+  installGlobals();
 
   const deps = {
     summarizeCurriculumBookWithAI: jest.fn(),

@@ -7,51 +7,9 @@ jest.mock('../../src/modules/server-backend.js', () => ({
   serverAvailable: false,
 }));
 
+import { createMockIndexedDB, mockDbStore } from './support/offline-sync-harness.js';
+
 let mod;
-let mockDbStore;
-
-function createMockIndexedDB() {
-  mockDbStore = [];
-
-  function makeRequest(result, shouldFail = false) {
-    const req = { onsuccess: null, onerror: null, onupgradeneeded: null };
-    Object.defineProperty(req, 'target', { get: () => req });
-    req.result = result;
-    setTimeout(() => {
-      if (shouldFail) {
-        req.onerror?.({ target: { error: new Error('mock error') } });
-      } else {
-        req.onsuccess?.({ target: { result } });
-      }
-    }, 0);
-    return req;
-  }
-
-  const store = {
-    add: jest.fn((item) => {
-      const id = mockDbStore.length + 1;
-      mockDbStore.push({ ...item, id });
-      return makeRequest(id);
-    }),
-    getAll: jest.fn(() => makeRequest([...mockDbStore])),
-    delete: jest.fn((id) => {
-      mockDbStore = mockDbStore.filter((i) => i.id !== id);
-      return makeRequest(true);
-    }),
-  };
-
-  const db = {
-    objectStoreNames: { contains: jest.fn(() => true) },
-    createObjectStore: jest.fn(),
-    transaction: jest.fn(() => ({
-      objectStore: jest.fn(() => store),
-    })),
-  };
-
-  return {
-    open: jest.fn(() => makeRequest(db)),
-  };
-}
 
 beforeEach(async () => {
   jest.resetModules();
@@ -80,7 +38,7 @@ afterEach(() => {
 test('offline queue never submits an earlier account or legacy ownerless item', async () => {
   mod = await import('../../src/modules/offline-sync.js');
   await mod.queueOfflineSave('submissions', { answer: 'private A' });
-  mockDbStore.push({ id: 999, collection: 'submissions', data: { answer: 'legacy' } });
+  mockDbStore().push({ id: 999, collection: 'submissions', data: { answer: 'legacy' } });
   const state = await import('../../src/modules/app-state.js');
   state.setCurrentUserSession({
     serverId: 'account-b',
@@ -91,7 +49,7 @@ test('offline queue never submits an earlier account or legacy ownerless item', 
   const save = jest.fn();
   await mod.syncOfflineData(save);
   expect(save).not.toHaveBeenCalled();
-  expect(mockDbStore).toHaveLength(2);
+  expect(mockDbStore()).toHaveLength(2);
   state.setCurrentUserSession({
     serverId: 'test-owner',
     name: 'A',
@@ -100,8 +58,8 @@ test('offline queue never submits an earlier account or legacy ownerless item', 
   });
   await mod.syncOfflineData(save);
   expect(save).toHaveBeenCalledTimes(1);
-  expect(mockDbStore).toHaveLength(1);
-  expect(mockDbStore[0].id).toBe(999);
+  expect(mockDbStore()).toHaveLength(1);
+  expect(mockDbStore()[0].id).toBe(999);
 });
 
 test('offline retry preserves the same mutation identifier after a lost response', async () => {
