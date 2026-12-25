@@ -7,51 +7,51 @@ import { waitForSpeechEnd } from './speech-recognition.js';
 import { session, STUDENT_NAMES, STUDY_GROUP_SYSTEM_PROMPT } from './study-group-state.js';
 import { updateStudyGroupStatus, addStudyGroupEntry } from './study-group-ui.js';
 
+/** The prompt for this turn: an opening question, or the next one in context. */
+function turnPrompt(currentName) {
+  if (session.history.length === 0) {
+    return `الموضوع: "${session.topic}". اطرح سؤالاً افتتاحياً للطالب ${currentName} لبدء النقاش.`;
+  }
+  const historyText = session.history.map((h) => `${h.role}: ${h.content}`).join('\n');
+  return `الموضوع: "${session.topic}"
+تاريخ الجلسة:
+${historyText}
+
+الآن دور ${currentName}. وجّه السؤال له.`;
+}
+
+/** Hand the turn to the named student. */
+function askStudent(name, questionText) {
+  addStudyGroupEntry('ai', `(${name}) ${questionText}`);
+  speak(__('studyGroupQuestionFor', name, questionText));
+  updateStudyGroupStatus(__('studyGroupSpeakAs', name));
+  document.getElementById('study-group-voice-status').textContent = __(
+    'studyGroupPressSpeak',
+    name,
+  );
+}
+
 export async function runStudyGroupTurn() {
   if (!session.running) {
     return;
   }
   const currentName = STUDENT_NAMES[session.currentStudent % 3];
-  const historyText = session.history.map((h) => `${h.role}: ${h.content}`).join('\n');
-
-  let prompt;
-  if (session.history.length === 0) {
-    prompt = `الموضوع: "${session.topic}". اطرح سؤالاً افتتاحياً للطالب ${currentName} لبدء النقاش.`;
-  } else {
-    prompt = `الموضوع: "${session.topic}"
-تاريخ الجلسة:
-${historyText}
-
-الآن دور ${currentName}. وجّه السؤال له.`;
-  }
-
   updateStudyGroupStatus(__('studyGroupTurn', currentName));
-
   try {
-    const result = await callGeminiAPI(prompt, STUDY_GROUP_SYSTEM_PROMPT);
+    const result = await callGeminiAPI(turnPrompt(currentName), STUDY_GROUP_SYSTEM_PROMPT);
     const parsed = parseStudyGroupResponse(result);
-
+    const speaker = parsed.nextSpeaker || currentName;
     const questionText = parsed.question || `ماذا تعرف عن ${session.topic}؟`;
-    addStudyGroupEntry('ai', `(${parsed.nextSpeaker || currentName}) ${questionText}`);
-    speak(__('studyGroupQuestionFor', parsed.nextSpeaker || currentName, questionText));
-
+    addStudyGroupEntry('ai', `(${speaker}) ${questionText}`);
+    speak(__('studyGroupQuestionFor', speaker, questionText));
     await waitForSpeechEnd(2000);
-
-    updateStudyGroupStatus(__('studyGroupSpeakAs', parsed.nextSpeaker || currentName));
+    updateStudyGroupStatus(__('studyGroupSpeakAs', speaker));
     document.getElementById('study-group-voice-status').textContent = __(
       'studyGroupPressSpeak',
-      parsed.nextSpeaker || currentName,
+      speaker,
     );
   } catch (e) {
-    const questionText = `ماذا تعرف عن ${session.topic}؟`;
-    addStudyGroupEntry('ai', `(${currentName}) ${questionText}`);
-    speak(__('studyGroupQuestionFor', currentName, questionText));
-
-    updateStudyGroupStatus(__('studyGroupSpeakAs', currentName));
-    document.getElementById('study-group-voice-status').textContent = __(
-      'studyGroupPressSpeak',
-      currentName,
-    );
+    askStudent(currentName, `ماذا تعرف عن ${session.topic}؟`);
   }
 }
 

@@ -22,21 +22,8 @@ export function parseDialogicResponse(text) {
   };
 }
 
-export async function askDialogicQuestion(parsed) {
-  if (!session.running) {
-    return;
-  }
-  const questionText = parsed.question || parsed.explanation || 'ماذا تعرف عن هذا الموضوع؟';
-  addDialogicEntry('ai', questionText);
-  speak(questionText);
-
-  updateDialogicStatus(__('dialogicListen'));
-  document.getElementById('dialogic-voice-status').textContent = __('dialogicTeacherSpeaking');
-  await waitForSpeechEnd(2000);
-
-  updateDialogicStatus(__('dialogicListen'));
-  document.getElementById('dialogic-voice-status').textContent = __('dialogicSpeakToAnswer');
-
+/** Listen for the student's answer, with one retry when it was silent. */
+function listenForAnswer() {
   listenForSpeech(async (studentAnswer) => {
     if (!session.running) {
       return;
@@ -57,6 +44,36 @@ export async function askDialogicQuestion(parsed) {
   }, 30000);
 }
 
+export async function askDialogicQuestion(parsed) {
+  if (!session.running) {
+    return;
+  }
+  const questionText = parsed.question || parsed.explanation || 'ماذا تعرف عن هذا الموضوع؟';
+  addDialogicEntry('ai', questionText);
+  speak(questionText);
+
+  updateDialogicStatus(__('dialogicListen'));
+  document.getElementById('dialogic-voice-status').textContent = __('dialogicTeacherSpeaking');
+  await waitForSpeechEnd(2000);
+
+  updateDialogicStatus(__('dialogicListen'));
+  document.getElementById('dialogic-voice-status').textContent = __('dialogicSpeakToAnswer');
+
+  listenForAnswer();
+}
+
+/** The prompt that asks for the next question, with the dialogue so far. */
+function answerPrompt() {
+  const historyText = session.history
+    .map((h) => (h.role === 'ai' ? `المدرس: ${h.content}` : `الطالب: ${h.content}`))
+    .join('\n');
+  return `الموضوع: "${session.subject}"
+تاريخ الحوار:
+${historyText}
+
+الآن، قيّم آخر إجابة للطالب واطرح السؤال التالي حسب مستواه.`;
+}
+
 export async function processStudentAnswer(answer) {
   if (!session.running) {
     return;
@@ -67,15 +84,7 @@ export async function processStudentAnswer(answer) {
 
   session.history.push({ role: 'student', content: answer });
 
-  const historyText = session.history
-    .map((h) => (h.role === 'ai' ? `المدرس: ${h.content}` : `الطالب: ${h.content}`))
-    .join('\n');
-
-  const prompt = `الموضوع: "${session.subject}"
-تاريخ الحوار:
-${historyText}
-
-الآن، قيّم آخر إجابة للطالب واطرح السؤال التالي حسب مستواه.`;
+  const prompt = answerPrompt();
 
   try {
     const result = await callGeminiAPI(prompt, DIALOGIC_SYSTEM_PROMPT);
